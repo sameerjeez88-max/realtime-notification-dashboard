@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Facebook Automation Toolkit — Live Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--brand:#1877f2;--brand2:#0b4ea8;--bg:#f0f2f5;--card:#ffffff;--text:#1c1e21;--muted:#606770}
+html,body{width:100%;max-width:100%;overflow-x:hidden}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+.wrap{width:100%;max-width:1120px;margin:0 auto;padding:0 16px}
+.hero{position:relative;overflow:hidden;border-radius:28px;margin:18px 0;padding:36px 22px;color:#fff;background:linear-gradient(120deg,var(--brand),var(--brand2),var(--brand));background-size:220% 220%;animation:grad 9s ease infinite}
+@keyframes grad{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+.hero h1{font-size:clamp(28px,7vw,50px);line-height:1.1;overflow-wrap:break-word}
+.hero p{margin-top:12px;max-width:640px;opacity:.95;font-size:clamp(15px,3.8vw,18px)}
+.float{position:absolute;right:18px;top:18px;font-size:54px;animation:float 3.4s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.grid{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;margin:16px 0}
+.card{background:var(--card);border-radius:22px;padding:20px;min-width:0;max-width:100%;box-shadow:0 10px 30px rgba(0,0,0,.14);transition:transform .25s}
+.card:hover{transform:translateY(-5px)}
+.kpi small{color:var(--muted);font-weight:600}.kpi h2{font-size:34px;margin:6px 0}
+.pill{display:inline-block;padding:5px 11px;border-radius:999px;font-size:12.5px;font-weight:700;background:var(--brand);color:#fff}
+h3{font-size:19px}.sub{color:var(--muted);font-size:14.5px;margin-top:6px;overflow-wrap:anywhere}
+.tbl{overflow-x:auto;max-width:100%;margin-top:12px}table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:12px 8px;border-bottom:1px solid rgba(128,128,128,.25);overflow-wrap:anywhere}
+label{display:block;font-weight:700;font-size:13.5px;color:var(--muted);margin:12px 0 6px}
+input{width:100%;max-width:100%;min-width:0;min-height:48px;padding:12px 14px;border-radius:14px;border:1px solid rgba(128,128,128,.4);font-size:16px;background:var(--bg);color:var(--text)}
+button{width:100%;min-height:50px;margin-top:14px;border:0;border-radius:999px;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+#out{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:14px;font-size:14.5px}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .6s,transform .6s}
+.reveal.on{opacity:1;transform:none}
+footer{text-align:center;color:var(--muted);padding:28px 16px 46px;font-size:14px}
+footer a{color:var(--brand);font-weight:700}
+@media(min-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}.cols{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style></head><body><div class="wrap">
+<section class="hero"><div class="float">👍</div><h1>Facebook Automation Toolkit</h1><p>Plan Facebook Page content the compliant way: post scheduler, group post planner, lead comment tracker, monthly content calendar and Page analytics — built for the official Graph API and manual approval.</p></section>
+<div class="grid"><div class="card kpi reveal"><small>Page reach (28d)</small><h2 data-count="96500">0</h2><span class="pill">+22%</span></div><div class="card kpi reveal"><small>Engagement</small><h2 data-count="8412">0</h2><span class="pill">+15%</span></div><div class="card kpi reveal"><small>Lead comments</small><h2 data-count="137">0</h2><span class="pill">tracked</span></div><div class="card kpi reveal"><small>Link clicks</small><h2 data-count="3210">0</h2><span class="pill">+9%</span></div></div>
+<section class="card reveal"><h3>📅 Scheduler Queue</h3><p class="sub">Planned content — human approval before anything publishes. Demo data.</p>
+<div class="tbl"><table><tr><th>Post</th><th>Status</th><th>Time</th></tr><tr><td>Flutter app case study post</td><td>Scheduled</td><td>Today 11:00</td></tr><tr><td>WooCommerce speed tips (group)</td><td>Pending approval</td><td>Today 17:00</td></tr><tr><td>New Year offer announcement</td><td>Draft</td><td>Tomorrow 10:00</td></tr></table></div></section>
+<div class="grid cols"><div class="card reveal"><h3>Page post scheduler with spacing rules and daily caps</h3><p class="sub">Page post scheduler with spacing rules and daily caps</p></div><div class="card reveal"><h3>Group post planner</h3><p class="sub">Group post planner: varied copy per group, admin-approval aware</p></div><div class="card reveal"><h3>Lead comment tracker</h3><p class="sub">Lead comment tracker: flag buying-intent comments for human reply</p></div></div>
+<section class="card reveal"><h3>✨ Post Caption Generator</h3><p class="sub">Try it live — type a topic and generate.</p>
+<label>Post topic</label><input id="topic" placeholder="e.g. new shopify store launch offer">
+<button onclick="gen()">Generate caption</button><div id="out"></div></section>
+</div>
+<footer>Built by Rana Yasir — FastekDot · <a href="https://www.upwork.com/freelancers/~01dec974b9b3b9f5b8">Upwork</a> · <a href="https://ranayasir.unaux.com">Portfolio</a><br>Official API / manual-approval workflow only. Follow platform rules — no spam automation.</footer>
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add("on")}),{threshold:.12});
+document.querySelectorAll(".reveal").forEach(el=>io.observe(el));
+document.querySelectorAll("[data-count]").forEach(el=>{const end=+el.dataset.count;let n=0;const step=Math.max(1,Math.round(end/60));
+const t=setInterval(()=>{n+=step;if(n>=end){n=end;clearInterval(t)}el.textContent=n.toLocaleString()},24)});
+function gen(){const v=document.getElementById("topic").value.trim()||"my topic";
+const words=v.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).filter(w=>w.length>2);
+const T=v.replace(/\b\w/g,c=>c.toUpperCase());
+document.getElementById("out").textContent="Titles:\n• "+T+" — Complete Guide\n• "+T+": 5 Things Nobody Tells You\n\nCaption:\n"+T+" explained simply 👇 Save this and follow for more.\n\nHashtags: "+words.slice(0,5).map(w=>"#"+w).join(" ")+" #tips #viral\n\nThumbnail text: "+words.slice(0,3).join(" ").toUpperCase();}
+</script></body></html>

@@ -1,0 +1,13 @@
+{
+  "account": "your-account",
+  "timezone": "Asia/Karachi",
+  "maxPostsPerDay": 3,
+  "minGapHours": 2,
+  "requireHumanApproval": true,
+  "contentPillars": [
+    "Tips",
+    "Case study",
+    "Offer",
+    "Behind the scenes"
+  ]
+}
