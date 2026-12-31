@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>AI Meeting Notes Summarizer — Live Demo</title><meta name="description" content="Decisions, owners, deadlines and open questions extraction — demo data, no setup needed.">
-<style>:root{--brand:#4338ca;--brand2:#818cf8}
+<style>:root{--brand:#4338ca;--brand2:#a78bfa}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 :root{--brand:#0f766e;--brand2:#14b8a6;--bg:#f6f8fb;--card:#fff;--text:#0b1220;--muted:#5b6b82;--line:#e6ecf3;--shadow:0 10px 30px rgba(11,18,32,.07)}
 body.dark{--bg:#0a101d;--card:#111b2d;--text:#e8eff9;--muted:#9db0c7;--line:#20304a;--shadow:0 10px 30px rgba(0,0,0,.35)}
@@ -75,8 +75,31 @@ textarea{min-height:96px;resize:vertical}
 .compare .scene{position:absolute;inset:0;display:grid;place-items:center;font-size:86px;background:linear-gradient(160deg,#7dd3fc,#fef3c7 55%,#86efac)}
 .compare .after{clip-path:inset(0 0 0 var(--split,50%))}
 input[type=range]{padding:0;min-height:44px;accent-color:var(--brand)}
+
+/* === variant-anim:start === */
+html{scroll-behavior:smooth}
+body{background-image:repeating-linear-gradient(0deg,transparent 0 27px,color-mix(in srgb,var(--brand) 12%,transparent) 27px 28px)}
+.hero{background-size:180% 180%;animation:gradShift 9s ease-in-out infinite alternate;text-align:left}
+.hero p{}.hero .cta{}
+@keyframes gradShift{0%{background-position:0% 40%}100%{background-position:100% 60%}}
+.hero .tag{animation:floaty 3.6s ease-in-out infinite}
+.feature .big{animation:floaty 4.2s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.card{border-radius:14px;transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease}
+h1,h3{font-family:'Segoe UI',system-ui,sans-serif}
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.btn{transition:transform .25s ease,box-shadow .25s ease,filter .25s ease}
+.btn:active{transform:scale(.97)}
+.bottomnav a{transition:all .3s ease}
+input,textarea,select{transition:border-color .25s ease,box-shadow .25s ease}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 18%,transparent)}
+@media(hover:hover){.card:hover{transform:translateY(-6px);box-shadow:0 22px 44px rgba(11,18,32,.14)}.btn:hover{transform:translateY(-2px);filter:brightness(1.06)}.bottomnav a:hover{transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+.card{border-left:4px dashed var(--brand2)}.hero h1{text-decoration:underline;text-decoration-color:var(--brand2);text-decoration-thickness:5px;text-underline-offset:6px}
+/* === variant-anim:end === */
 </style></head>
-<body>
+<body class="variant-notebook-indigo">
 <header><div class="wrap bar">
 <div class="logo"><img alt="AI Meeting Notes Summarizer logo" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%234338ca'/%3E%3Ctext x='50' y='68' font-size='46' text-anchor='middle'%3E🗒️%3C/text%3E%3C/svg%3E"><div><b>AI Meeting Notes Summarizer</b><span>by Rana Yasir · FastekDot</span></div></div>
 <button class="btn alt" id="themeBtn" aria-label="Toggle dark mode">🌙</button>
@@ -106,4 +129,25 @@ $('run').onclick=()=>{const s=$('inp').value.split(/(?<=[.!?])\s+/).map(x=>x.tri
 const dec=s.filter(x=>/decided|agreed|launch/i.test(x));const own=s.filter(x=>/will|owns|responsible/i.test(x));const q=s.filter(x=>x.includes('?')||/open question/i.test(x));
 const list=(a,e)=>a.length?a.map(x=>'• '+x).join('\n'):'• '+e;
 $('out').textContent='📌 Decisions\n'+list(dec,'None detected')+'\n\n👥 Owners & deadlines\n'+list(own,'None detected')+'\n\n❓ Open questions\n'+list(q,'None')+'\n\n(Demo extraction — production uses the AI model.)';};
-</script></body></html>
+</script>
+<!-- variant-anim-js:start -->
+<script>
+(function(){
+var els=document.querySelectorAll('.hero,.card,footer');
+els.forEach(function(el,i){el.classList.add('reveal');el.style.transitionDelay=(Math.min(i%4,3)*70)+'ms';});
+if('IntersectionObserver' in window){var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}});},{threshold:.12});els.forEach(function(el){io.observe(el);});}
+else{els.forEach(function(el){el.classList.add('in');});}
+// KPI counter animation (preserves $, %, commas, decimals, suffixes)
+document.querySelectorAll('.kpi h2').forEach(function(h){
+ var raw=h.textContent.trim();var m=raw.match(/^([^0-9]*)([0-9][0-9,]*(?:\.[0-9]+)?)(.*)$/);if(!m)return;
+ var pre=m[1],num=parseFloat(m[2].replace(/,/g,'')),suf=m[3];var dec=(m[2].split('.')[1]||'').length;var comma=m[2].indexOf(',')>-1;
+ var t0=null,dur=1300;
+ function fmt(v){var s=v.toFixed(dec);if(comma)s=Number(s).toLocaleString('en-US',{minimumFractionDigits:dec,maximumFractionDigits:dec});return pre+s+suf;}
+ function step(ts){if(!t0)t0=ts;var p=Math.min((ts-t0)/dur,1);var e=1-Math.pow(1-p,3);h.textContent=fmt(num*e);if(p<1)requestAnimationFrame(step);else h.textContent=raw;}
+ if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ requestAnimationFrame(step);
+});
+})();
+</script>
+<!-- variant-anim-js:end -->
+</body></html>
