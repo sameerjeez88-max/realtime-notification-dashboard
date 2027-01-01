@@ -1,0 +1,230 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dental Clinic Automation — Live Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,'Segoe UI',sans-serif}
+:root{--mint:#0fb5a3;--teal:#0b6e63;--deep:#063b3f;--aqua:#e6f7f4;--coral:#ff7a59;--ink:#123332;--mut:#5f7f7c}
+body{background:linear-gradient(170deg,#eafaf7,#d8f3ee 55%,#cdeee9);color:var(--ink);min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:16px 14px 96px}
+.hero{background:linear-gradient(145deg,var(--deep),#0a5c57 55%,var(--mint));color:#eafffb;border-radius:30px;padding:26px 22px;box-shadow:0 22px 46px rgba(6,59,63,.38);position:relative;overflow:hidden}
+.hero:after{content:"🦷";position:absolute;right:14px;top:8px;font-size:70px;opacity:.22;transform:rotate(12deg)}
+.hero h1{font-size:27px;line-height:1.2}.hero h1 em{color:#8ff5e2;font-style:normal}
+.hero p{opacity:.88;font-size:13.5px;margin-top:8px;line-height:1.55;max-width:88%}
+.badge{display:inline-block;background:rgba(143,245,226,.16);border:1px solid rgba(143,245,226,.55);color:#8ff5e2;padding:4px 11px;border-radius:999px;font-size:11px;margin-bottom:11px;letter-spacing:1px;font-weight:700}
+.card{background:#fff;border-radius:24px;padding:17px;margin-top:14px;box-shadow:0 10px 28px rgba(11,110,99,.10);border:1px solid #d9f0eb}
+.card h2{font-size:16px;margin-bottom:10px;color:var(--deep)}
+label{font-size:12px;color:var(--mut);display:block;margin:10px 0 4px;font-weight:600}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid #cfe9e4;border-radius:13px;font-size:14px;background:#f6fcfa;color:var(--ink)}
+button{border:0;cursor:pointer;font-weight:700}
+.btn{width:100%;padding:14px;border-radius:15px;background:linear-gradient(135deg,var(--mint),var(--teal));color:#fff;font-size:15px;margin-top:14px;box-shadow:0 10px 22px rgba(15,181,163,.38)}
+.btn:active{transform:scale(.98)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{white-space:nowrap;padding:8px 14px;border-radius:999px;background:var(--aqua);color:var(--teal);font-size:13px}
+.chip.on{background:var(--deep);color:#8ff5e2}
+.treat{padding:14px 0;border-bottom:1px solid #e3f2ee}.treat:last-child{border:0}
+.treat .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.treat b{font-size:15.5px}.treat small{color:var(--mut);display:block;margin-top:3px;line-height:1.5}
+.price{color:var(--teal);font-weight:800;white-space:nowrap}
+.pick{padding:8px 14px;border-radius:999px;background:#ffe3da;color:#b23c1d;font-size:13px;margin-top:9px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--aqua);border:1px solid #d9f0eb;border-radius:17px;padding:14px}.kpi b{font-size:20px;color:var(--teal);display:block}.kpi span{font-size:11.5px;color:var(--mut)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #e3f2ee;font-size:13.5px}.row:last-child{border:0}
+.row small{color:var(--mut);display:block;margin-top:2px;line-height:1.45}
+.pill{font-size:10.5px;padding:3px 9px;border-radius:999px;background:#e2f8ee;color:#14713c;font-weight:800;white-space:nowrap}
+.pill.wait{background:#fff3d6;color:#8a6500}.pill.new{background:#ffe3da;color:#b23c1d}
+.small{padding:7px 12px;border-radius:999px;background:var(--aqua);color:var(--teal);font-size:12px;white-space:nowrap}
+.small.ack{background:var(--mint);color:#fff}
+.msg{background:#eefaf0;border:1px solid #bfe8cc;border-radius:15px;padding:12px;font-size:13px;line-height:1.55;margin-top:10px;white-space:pre-wrap}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.slot{padding:9px 13px;border-radius:999px;background:var(--aqua);color:var(--teal);font-size:13px}
+.slot.on{background:var(--deep);color:#8ff5e2}.slot.taken{background:#f1e7e4;color:#c4a49c;text-decoration:line-through;cursor:not-allowed}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:var(--deep);color:#8ff5e2;padding:12px 18px;border-radius:999px;font-size:13.5px;opacity:0;transition:.3s;max-width:92vw;text-align:center;z-index:9}
+.toast.show{opacity:1;transform:translateX(-50%)}
+nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(452px,calc(100vw - 24px));background:#fff;border-radius:999px;box-shadow:0 14px 34px rgba(6,59,63,.28);display:flex;padding:6px;z-index:8}
+nav button{flex:1;padding:10px 2px;border-radius:999px;background:transparent;font-size:11.5px;color:var(--mut)}
+nav button.on{background:var(--deep);color:#8ff5e2}
+.screen{display:none}.screen.on{display:block;animation:fade .35s}@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.swatches{display:flex;gap:10px;margin-top:8px}.sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+</style></head><body><div class="wrap">
+<div class="hero"><span class="badge">🦷 DENTAL CLINIC AUTOMATION</span><h1 id="clinicName">BrightSmile <em>Dental Clinic</em></h1>
+<p>Patient enquiries, appointments, staff notifications with acknowledgement, and WhatsApp reminders — your clinic front desk on autopilot.</p></div>
+
+<section class="screen on" id="s-home">
+ <div class="card"><h2>🔐 Login</h2>
+  <label>Email</label><input id="email" value="dentist@example.com">
+  <label>Password</label><input id="pass" type="password" value="demo1234">
+  <label>Role</label><select id="role"><option>Dentist</option><option>Reception</option><option>Manager</option></select>
+  <button class="btn" onclick="login()">Login to Dashboard</button><div id="loginMsg"></div></div>
+ <div class="card"><h2>📊 Clinic Dashboard</h2><div class="kpis" id="kpis"></div></div>
+ <div class="card"><h2>🔔 Staff Notifications (Acknowledgement)</h2><div id="notifications"></div></div>
+</section>
+
+<section class="screen" id="s-treatments">
+ <div class="card"><h2>🦷 Treatments</h2>
+  <input id="q" placeholder="Search treatments…" oninput="renderTreatments()">
+  <div class="chips" id="cats" style="margin-top:10px"></div><div id="treatments"></div></div>
+ <div class="card"><h2>👩‍⚕️ Our Dentists</h2><div id="dentists"></div></div>
+</section>
+
+<section class="screen" id="s-enquiry">
+ <div class="card"><h2>💬 New Patient Enquiry</h2>
+  <label>Patient Name</label><input id="eName" value="Maryam Aslam">
+  <label>WhatsApp Number</label><input id="ePhone" value="0302-9990011">
+  <label>Treatment</label><select id="eTreat"></select>
+  <label>Concern / Message</label><textarea id="eConcern" rows="2">Crooked front teeth, braces ki maloomat chahiye</textarea>
+  <label>Source</label><select id="eSource"><option>WhatsApp</option><option>Instagram</option><option>Facebook</option><option>Phone</option><option>Walk-in</option></select>
+  <button class="btn" onclick="sendEnquiry()">Send Enquiry (Staff ko Notify)</button><div id="enquiryMsg"></div></div>
+ <div class="card"><h2>📥 Patient Enquiries</h2><div id="enquiries"></div></div>
+</section>
+
+<section class="screen" id="s-appointments">
+ <div class="card"><h2>📅 Book Appointment</h2>
+  <label>Patient Name</label><input id="aName" value="Maryam Aslam">
+  <label>WhatsApp Number</label><input id="aPhone" value="0302-9990011">
+  <label>Treatment</label><select id="aTreat"></select>
+  <label>Dentist</label><select id="aDentist" onchange="renderSlots()"></select>
+  <label>Date</label><input id="aDate" type="date" value="2027-01-07" onchange="renderSlots()">
+  <label>Available Slots</label><div class="slots" id="slots"></div>
+  <button class="btn" onclick="book()">Book Appointment</button><div id="apptMsg"></div></div>
+ <div class="card"><h2>🗓️ Appointments & Patient Acknowledgement</h2><div id="appointments"></div></div>
+ <div class="card"><h2>⏰ WhatsApp Reminders</h2><div id="reminders"></div></div>
+</section>
+
+<section class="screen" id="s-settings">
+ <div class="card"><h2>🎨 Clinic Branding (White-Label)</h2>
+  <label>Clinic Name</label><input id="brandName" value="BrightSmile Dental Clinic" oninput="applyBrand()">
+  <label>Brand Colour</label><div class="swatches">
+   <button class="sw" style="background:#0fb5a3" onclick="setColour('#0fb5a3')"></button>
+   <button class="sw" style="background:#1d7fd1" onclick="setColour('#1d7fd1')"></button>
+   <button class="sw" style="background:#7a4a8a" onclick="setColour('#7a4a8a')"></button>
+   <button class="sw" style="background:#ff7a59" onclick="setColour('#ff7a59')"></button>
+  </div>
+  <p style="font-size:13px;color:#5f7f7c;margin-top:12px;line-height:1.6">Client apna logo, clinic name, address, WhatsApp number aur colours settings se laga sakta hai — code change nahi karna padta.</p></div>
+</section>
+</div>
+<nav>
+ <button class="on" onclick="go('home',this)">Home</button>
+ <button onclick="go('treatments',this)">Treatments</button>
+ <button onclick="go('enquiry',this)">Enquiry</button>
+ <button onclick="go('appointments',this)">Appointments</button>
+ <button onclick="go('settings',this)">Settings</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const treatments=[
+ {id:"checkup-cleaning",name:"Checkup & Cleaning",category:"General",price:5000,duration:45,includes:"Full oral examination · Scaling & polishing · Treatment plan"},
+ {id:"root-canal",name:"Root Canal Treatment",category:"Endodontics",price:25000,duration:60,includes:"Digital X-ray · Painless rotary RCT · Temporary filling"},
+ {id:"dental-implant",name:"Dental Implant",category:"Implants",price:120000,duration:90,includes:"3D assessment · Titanium implant · Follow-up visits"},
+ {id:"braces",name:"Braces / Orthodontics",category:"Orthodontics",price:90000,duration:60,includes:"Orthodontic assessment · Metal braces · Monthly adjustments"},
+ {id:"teeth-whitening",name:"Teeth Whitening",category:"Cosmetic",price:30000,duration:60,includes:"Shade assessment · Laser whitening · After-care kit"},
+ {id:"kids-dentistry",name:"Kids Dentistry",category:"General",price:4000,duration:30,includes:"Child-friendly checkup · Fluoride · Parent guidance"}];
+const dentists=[
+ {id:"dr-ayesha",name:"Dr. Ayesha Khan",speciality:"Implantologist",chair:"Chair 1",slots:["10:00","11:00","12:00","16:00","17:00","18:00","19:00"]},
+ {id:"dr-bilal",name:"Dr. Bilal Ahmed",speciality:"Orthodontist",chair:"Chair 2",slots:["11:00","12:00","17:00","18:00","19:00","20:00"]},
+ {id:"dr-sana",name:"Dr. Sana Tariq",speciality:"General & Kids Dentist",chair:"Chair 3",slots:["10:00","11:00","12:00","16:00","17:00"]}];
+let enquiries=[
+ {id:"ENQ-2027-2001",patient:"Usman Ghani",phone:"0300-4445566",treatmentId:"root-canal",concern:"Severe pain in lower right molar",source:"WhatsApp",status:"new"},
+ {id:"ENQ-2027-2002",patient:"Hira Shahid",phone:"0321-8889900",treatmentId:"teeth-whitening",concern:"Whitening before wedding",source:"Instagram",status:"replied"}];
+let appointments=[
+ {id:"DNT-2027-3001",patient:"Ali Raza",phone:"0333-1112233",treatmentId:"checkup-cleaning",dentistId:"dr-sana",date:"2027-01-05",time:"11:00",status:"confirmed",patientAck:true},
+ {id:"DNT-2027-3002",patient:"Fatima Noor",phone:"0301-5556677",treatmentId:"dental-implant",dentistId:"dr-ayesha",date:"2027-01-05",time:"17:00",status:"booked",patientAck:false},
+ {id:"DNT-2027-3003",patient:"Hamza Iqbal",phone:"0345-7778899",treatmentId:"braces",dentistId:"dr-bilal",date:"2027-01-06",time:"18:00",status:"confirmed",patientAck:true}];
+let notifications=[
+ {id:"NTF-1",to:"Front Desk",message:"New patient enquiry: Usman Ghani — Root Canal Treatment (severe pain). Please reply and offer earliest slot.",ack:null},
+ {id:"NTF-2",to:"Dental Assistant",message:"New implant appointment: Fatima Noor with Dr. Ayesha Khan on 2027-01-05 at 17:00 (Chair 1). Please prepare implant kit.",ack:null},
+ {id:"NTF-3",to:"Front Desk",message:"Appointment confirmed: Ali Raza with Dr. Sana Tariq on 2027-01-05 at 11:00.",ack:"Front Desk"}];
+let enqSeq=2003,apptSeq=3004,ntfSeq=4,cat="",pickedSlot="";
+const rs=n=>"Rs "+n.toLocaleString();
+const treat=id=>treatments.find(t=>t.id===id), dent=id=>dentists.find(d=>d.id===id);
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2700);}
+function go(s,btn){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));document.getElementById('s-'+s).classList.add('on');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');window.scrollTo({top:0,behavior:'smooth'});}
+function login(){document.getElementById('loginMsg').innerHTML='<div class="msg">✅ Welcome! Logged in as '+document.getElementById('role').value+' ('+document.getElementById('email').value+')</div>';toast('Login successful');}
+function notify(to,message){notifications.unshift({id:'NTF-'+(ntfSeq++),to,message,ack:null});}
+function renderKpis(){
+ const active=appointments.filter(a=>a.status!=="cancelled");
+ const k=[["New Enquiries",enquiries.filter(e=>e.status==="new").length],["Appointments",active.length],
+ ["Awaiting Patient YES",appointments.filter(a=>a.status==="booked"&&!a.patientAck).length],
+ ["Pending Staff Ack",notifications.filter(n=>!n.ack).length],
+ ["Confirmed",appointments.filter(a=>a.status==="confirmed").length],
+ ["Expected Revenue",rs(active.reduce((s,a)=>s+treat(a.treatmentId).price,0))]];
+ document.getElementById('kpis').innerHTML=k.map(x=>'<div class="kpi"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
+ document.getElementById('notifications').innerHTML=notifications.map(n=>'<div class="row"><div><b>'+n.to+'</b><small>'+n.message+'</small></div>'+
+ (n.ack?'<span class="pill">ACK ✓ '+n.ack+'</span>':'<button class="small ack" onclick="staffAck(\''+n.id+'\')">Acknowledge</button>')+'</div>').join('');
+}
+function staffAck(id){const n=notifications.find(x=>x.id===id);n.ack=document.getElementById('role').value;renderAll();toast('✅ Staff acknowledgement saved');}
+function renderCats(){
+ const cats=["","General","Endodontics","Implants","Orthodontics","Cosmetic"];
+ document.getElementById('cats').innerHTML=cats.map(c=>'<button class="chip '+(cat===c?'on':'')+'" onclick="cat=\''+c+'\';renderCats();renderTreatments()">'+(c||"All")+'</button>').join('');
+}
+function renderTreatments(){
+ const q=document.getElementById('q').value.toLowerCase();
+ const list=treatments.filter(t=>(!cat||t.category===cat)&&t.name.toLowerCase().includes(q));
+ document.getElementById('treatments').innerHTML=list.map(t=>'<div class="treat"><div class="top"><b>'+t.name+'</b><span class="price">'+rs(t.price)+'</span></div><small>'+t.duration+' min · '+t.includes+'</small><button class="pick" onclick="pickTreatment(\''+t.id+'\')">Enquire / Book</button></div>').join('')||'<p style="font-size:13px;color:#5f7f7c;padding:10px 0">No treatments found.</p>';
+ document.getElementById('dentists').innerHTML=dentists.map(d=>'<div class="row"><div><b>'+d.name+'</b><small>'+d.speciality+' · '+d.chair+' · Slots: '+d.slots.join(", ")+'</small></div><span class="pill">ON DUTY</span></div>').join('');
+}
+function pickTreatment(id){document.getElementById('eTreat').value=id;document.getElementById('aTreat').value=id;go('enquiry',document.querySelectorAll('nav button')[2]);}
+function sendEnquiry(){
+ const patient=document.getElementById('eName').value.trim(),phone=document.getElementById('ePhone').value.trim(),
+ treatmentId=document.getElementById('eTreat').value,concern=document.getElementById('eConcern').value.trim(),source=document.getElementById('eSource').value;
+ if(!patient||!phone)return toast('Patient name aur phone required hai');
+ if(enquiries.some(e=>e.phone===phone&&e.treatmentId===treatmentId&&e.status==="new"))return toast('⚠️ Duplicate open enquiry is patient ki pehle se hai');
+ const e={id:'ENQ-2027-'+(enqSeq++),patient,phone,treatmentId,concern,source,status:"new"};
+ enquiries.unshift(e);
+ notify("Front Desk","New patient enquiry: "+patient+" — "+treat(treatmentId).name+(concern?" ("+concern+")":"")+" via "+source+". Please reply and offer earliest slot.");
+ renderAll();
+ const t=treat(treatmentId);
+ document.getElementById('enquiryMsg').innerHTML='<div class="msg">📲 WhatsApp auto-reply sent:\nAssalam-o-Alaikum '+patient+'! Thank you for contacting our dental clinic. For '+t.name+' ('+t.includes+'), the fee starts from '+rs(t.price)+' and the visit takes about '+t.duration+' minutes. Please share your preferred day and time, and we will book your appointment. Ref: '+e.id+'\n\n🔔 Staff notification bhej di gayi hai — acknowledgement pending hai.</div>';
+ toast('Enquiry saved — staff notified');
+}
+function renderEnquiries(){
+ document.getElementById('enquiries').innerHTML=enquiries.map(e=>'<div class="row"><div><b>'+e.patient+'</b> · '+treat(e.treatmentId).name+'<small>'+e.concern+'<br>'+e.source+' · '+e.phone+' · '+e.id+'</small></div>'+
+ (e.status==="new"?'<span class="pill new">NEW</span>':e.status==="converted"?'<span class="pill">BOOKED ✓</span>':'<span class="pill wait">REPLIED</span>')+'</div>').join('');
+}
+function slotTaken(dentistId,date,time){return appointments.some(a=>a.dentistId===dentistId&&a.date===date&&a.time===time&&a.status!=="cancelled");}
+function renderSlots(){
+ const d=dent(document.getElementById('aDentist').value),date=document.getElementById('aDate').value;
+ pickedSlot="";
+ document.getElementById('slots').innerHTML=d.slots.map(s=>{
+  const taken=slotTaken(d.id,date,s);
+  return '<button class="slot'+(taken?' taken':'')+'" '+(taken?'disabled':'onclick="pickSlot(this,\''+s+'\')"')+'>'+s+(taken?' ✕':'')+'</button>';}).join('');
+}
+function pickSlot(btn,s){pickedSlot=s;document.querySelectorAll('.slot').forEach(x=>x.classList.remove('on'));btn.classList.add('on');}
+function book(){
+ const patient=document.getElementById('aName').value.trim(),phone=document.getElementById('aPhone').value.trim(),
+ treatmentId=document.getElementById('aTreat').value,dentistId=document.getElementById('aDentist').value,date=document.getElementById('aDate').value;
+ if(!patient||!phone||!date)return toast('Patient name, phone aur date required hai');
+ if(!pickedSlot)return toast('⚠️ Pehle available slot select karein');
+ if(slotTaken(dentistId,date,pickedSlot))return toast('⚠️ Ye slot already booked hai');
+ const a={id:'DNT-2027-'+(apptSeq++),patient,phone,treatmentId,dentistId,date,time:pickedSlot,status:"booked",patientAck:false};
+ appointments.push(a);
+ const enq=enquiries.find(e=>e.phone===phone&&e.treatmentId===treatmentId&&e.status!=="converted");
+ if(enq)enq.status="converted";
+ notify("Front Desk","New appointment: "+patient+" — "+treat(treatmentId).name+" with "+dent(dentistId).name+" on "+date+" at "+pickedSlot+" ("+dent(dentistId).chair+"). Please acknowledge.");
+ notify("Dental Assistant","Prepare "+dent(dentistId).chair+": "+treat(treatmentId).name+" for "+patient+" on "+date+" at "+pickedSlot+".");
+ renderAll();renderSlots();
+ document.getElementById('apptMsg').innerHTML='<div class="msg">📲 WhatsApp confirmation sent:\nDear '+patient+', your dental appointment is booked: '+treat(treatmentId).name+' with '+dent(dentistId).name+' on '+date+' at '+pickedSlot+'. Please reply YES to acknowledge and confirm your visit, or reply RESCHEDULE if you need another time. Ref: '+a.id+'</div>';
+ toast('Appointment booked — patient YES pending');
+}
+function patientYes(id){
+ const a=appointments.find(x=>x.id===id);a.patientAck=true;a.status="confirmed";
+ notify("Front Desk",a.patient+" acknowledged appointment "+a.id+" ("+a.date+" "+a.time+").");
+ renderAll();toast('✅ Patient acknowledgement (YES) received');
+}
+function addDays(d,n){const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);}
+function renderAppointments(){
+ document.getElementById('appointments').innerHTML=appointments.map(a=>'<div class="row"><div><b>'+a.patient+'</b> · '+treat(a.treatmentId).name+'<small>'+a.date+' '+a.time+' · '+dent(a.dentistId).name+' · '+dent(a.dentistId).chair+'<br>'+a.id+' · '+a.phone+'</small></div>'+
+ (a.patientAck?'<span class="pill">CONFIRMED ✓</span>':'<button class="small ack" onclick="patientYes(\''+a.id+'\')">Patient YES</button>')+'</div>').join('');
+ const rems=appointments.filter(a=>a.status!=="cancelled").flatMap(a=>[
+  {when:addDays(a.date,-1),text:a.patient+" — 1-day reminder ("+treat(a.treatmentId).name+", "+a.date+" "+a.time+")"},
+  {when:a.date,text:a.patient+" — today "+a.time+" with "+dent(a.dentistId).name}]).sort((x,y)=>x.when.localeCompare(y.when));
+ document.getElementById('reminders').innerHTML=rems.map(r=>'<div class="row"><div><b>'+r.when+'</b><small>'+r.text+'</small></div><span class="pill">WhatsApp</span></div>').join('');
+}
+function applyBrand(){const n=document.getElementById('brandName').value||'Dental Clinic';document.getElementById('clinicName').innerHTML=n.replace(/(\S+\s+\S+)$/,'<em>$1</em>');}
+function setColour(c){document.documentElement.style.setProperty('--mint',c);toast('Brand colour updated');}
+function renderAll(){renderKpis();renderEnquiries();renderAppointments();}
+const treatOpts=treatments.map(t=>'<option value="'+t.id+'">'+t.name+' — '+rs(t.price)+'</option>').join('');
+document.getElementById('eTreat').innerHTML=treatOpts;document.getElementById('aTreat').innerHTML=treatOpts;
+document.getElementById('eTreat').value="braces";document.getElementById('aTreat').value="braces";
+document.getElementById('aDentist').innerHTML=dentists.map(d=>'<option value="'+d.id+'">'+d.name+' — '+d.speciality+'</option>').join('');
+document.getElementById('aDentist').value="dr-bilal";
+renderCats();renderTreatments();renderSlots();renderAll();
+</script></body></html>
