@@ -1,0 +1,7 @@
+{
+  "name": "tender-finder-automation",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "node src/index.test.js"
+  }
+}

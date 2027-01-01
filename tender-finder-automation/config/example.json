@@ -1,0 +1,12 @@
+{
+  "businessName": "Your Company",
+  "logo": "",
+  "address": "",
+  "primaryColor": "#0f766e",
+  "currency": "USD",
+  "reminderDays": [
+    7,
+    3,
+    1
+  ]
+}
