@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Clinic App Automation — Live Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:linear-gradient(160deg,#eff6ff,#fff 55%,#fff7ed);color:#0f172a}
+.wrap{max-width:430px;margin:0 auto;padding:18px 16px 96px}.hidden{display:none!important}
+.logo{font-size:30px;font-weight:900;color:#1d4ed8}.logo span{color:#f97316}.sub{color:#475569;margin:4px 0 18px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 10px 30px rgba(29,78,216,.08)}
+input,select{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:14px;margin:6px 0;font-size:15px}
+.btn{width:100%;padding:14px;border:0;border-radius:14px;background:#1d4ed8;color:#fff;font-weight:800;font-size:16px;cursor:pointer}
+.btn.orange{background:#f97316}.btn.ghost{background:#eff6ff;color:#1d4ed8}
+.hero{background:linear-gradient(120deg,#f97316,#fb7185);color:#fff;border-radius:22px;padding:18px;margin:12px 0}
+.hero b{font-size:20px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cat{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:16px;text-align:center;cursor:pointer;font-weight:700}
+.cat i{font-size:28px;display:block;font-style:normal}.cat.on{outline:3px solid #93c5fd}
+.doc{display:flex;gap:12px;align-items:center}.ava{width:56px;height:56px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#38bdf8);color:#fff;display:grid;place-items:center;font-weight:900;font-size:19px;flex:none}
+.stars{color:#f59e0b}.muted{color:#64748b;font-size:13px}.pill{display:inline-block;background:#dcfce7;color:#166534;border-radius:99px;padding:2px 9px;font-size:12px;font-weight:700}
+.slot{display:inline-block;padding:9px 13px;margin:4px;border:1px solid #93c5fd;border-radius:99px;cursor:pointer;background:#fff}.slot.on{background:#1d4ed8;color:#fff}.slot.taken{opacity:.35;text-decoration:line-through;pointer-events:none}
+nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(400px,calc(100vw - 24px));background:#0f172a;border-radius:99px;display:flex;padding:6px;z-index:5}
+nav button{flex:1;background:none;border:0;color:#cbd5e1;padding:10px 2px;border-radius:99px;font-weight:700;font-size:12px;cursor:pointer}nav button.on{background:#1d4ed8;color:#fff}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpi div{background:#eff6ff;border-radius:16px;padding:14px}.kpi b{font-size:24px;display:block}
+.msg{max-width:82%;padding:10px 13px;border-radius:16px;margin:7px 0;background:#f1f5f9}.msg.me{background:#1d4ed8;color:#fff;margin-left:auto}
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%);background:#166534;color:#fff;padding:12px 18px;border-radius:99px;font-weight:700;z-index:9}
+h2{margin:16px 0 6px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+</style></head><body><div class="wrap">
+<section id="login"><div class="logo">clinic<span>app</span> ✚</div><p class="sub">Manage your clinic appointments — demo with dummy data</p>
+<div class="card"><h2>Login</h2><input id="email" value="reception@clinic.demo"><input id="pass" type="password" value="demo123">
+<button class="btn" onclick="doLogin()">Login</button><p class="muted">Demo login pre-filled. Patient, doctor and reception roles supported.</p></div></section>
+
+<section id="app" class="hidden"><div class="row"><div class="logo" style="font-size:24px">clinic<span>app</span> ✚</div><span class="pill" id="who"></span></div>
+
+<div class="screen" id="s-home"><div class="hero"><b>Booking appointment</b><p>Get special care from trusted doctors. WhatsApp confirmation and reminders included.</p></div>
+<h2>Your appointment doctors</h2><div id="myAppts"></div><h2>Categories of our clinic</h2><div class="grid" id="cats"></div></div>
+
+<div class="screen hidden" id="s-doctors"><h2>Doctors</h2><input id="q" placeholder="Search doctor or category" oninput="renderDocs()"><div id="docs"></div></div>
+
+<div class="screen hidden" id="s-book"><h2>Book appointment</h2><div class="card" id="bookCard"></div></div>
+
+<div class="screen hidden" id="s-chat"><h2>Clinic chat</h2><div class="card"><div id="chatBox"></div>
+<input id="chatIn" placeholder="Ask about booking, fees, timings..."><button class="btn" onclick="sendChat()">Send</button></div></div>
+
+<div class="screen hidden" id="s-dash"><h2>Reception dashboard</h2><div class="kpi" id="kpis"></div>
+<h2>Today's queue</h2><div id="queue"></div>
+<div class="card"><h3>White-label branding</h3><input id="clinicName" value="City Clinic"><button class="btn ghost" onclick="toast('Branding saved: '+clinicName.value)">Save clinic name / logo / colours</button></div></div>
+</section></div>
+<nav id="nav" class="hidden"><button data-s="home" class="on">🏠 Home</button><button data-s="doctors">🩺 Doctors</button><button data-s="book">📅 Book</button><button data-s="chat">💬 Chat</button><button data-s="dash">📊 Reception</button></nav>
+<script>
+const CATS=[["General","🩺"],["Cardiology","❤️"],["Dermatology","✨"],["Pediatrics","🧒"],["Orthopedics","🦴"],["Neurology","🧠"],["Dentistry","🦷"],["Physiotherapy","💪"]];
+let doctors=[
+{id:1,name:"Dr. Ahmed Khan",cat:"Cardiology",fee:3000,rating:4.9,reviews:132,exp:"14 yrs",slots:["10:00","11:00","12:00","16:00"]},
+{id:2,name:"Dr. Sara Malik",cat:"Pediatrics",fee:2000,rating:4.8,reviews:98,exp:"9 yrs",slots:["10:30","12:30","15:00"]},
+{id:3,name:"Dr. Bilal Raza",cat:"Dermatology",fee:2500,rating:4.7,reviews:76,exp:"8 yrs",slots:["11:30","14:00","17:00"]},
+{id:4,name:"Dr. Ayesha Noor",cat:"General",fee:1500,rating:4.9,reviews:210,exp:"11 yrs",slots:["09:00","10:00","13:00","18:00"]},
+{id:5,name:"Dr. Usman Tariq",cat:"Orthopedics",fee:3500,rating:4.6,reviews:64,exp:"12 yrs",slots:["12:00","15:30","17:30"]},
+{id:6,name:"Dr. Hira Shah",cat:"Dentistry",fee:2000,rating:4.8,reviews:87,exp:"7 yrs",slots:["10:00","14:30","16:30"]}];
+let appts=[
+{id:"A101",doc:1,patient:"Ali Raza",date:"Today",time:"10:00",status:"confirmed",fee:3000},
+{id:"A102",doc:4,patient:"Fatima Noor",date:"Today",time:"10:00",status:"completed",fee:1500},
+{id:"A103",doc:2,patient:"Omar Farooq",date:"Today",time:"12:30",status:"confirmed",fee:2000}];
+let selCat="All",selDoc=doctors[0],selSlot="";
+const $=id=>document.getElementById(id);
+function toast(t){let d=document.createElement("div");d.className="toast";d.textContent=t;document.body.append(d);setTimeout(()=>d.remove(),2600)}
+function doLogin(){if(!$("email").value.includes("@")||$("pass").value.length<4)return toast("Enter demo login");
+$("login").classList.add("hidden");$("app").classList.remove("hidden");$("nav").classList.remove("hidden");
+$("who").textContent="Reception";renderAll();toast("Welcome to Clinic App")}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>show(b.dataset.s));
+function show(s){document.querySelectorAll(".screen").forEach(x=>x.classList.add("hidden"));$("s-"+s).classList.remove("hidden");
+document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));window.scrollTo(0,0)}
+function initials(n){return n.replace("Dr. ","").split(" ").map(x=>x[0]).join("")}
+function docCard(d){return `<div class="card doc"><div class="ava">${initials(d.name)}</div><div style="flex:1"><b>${d.name}</b>
+<div class="muted">${d.cat} • ${d.exp} experience</div><div class="stars">★★★★★ <span style="color:#0f172a">${d.rating} (${d.reviews} reviews)</span></div>
+<div class="muted">Fee Rs ${d.fee.toLocaleString()}</div></div><button class="btn orange" style="width:auto;padding:10px 14px" onclick="pick(${d.id})">Book</button></div>`}
+function renderCats(){$("cats").innerHTML=CATS.map(([c,i])=>`<div class="cat ${selCat===c?'on':''}" onclick="selCat='${c}';renderCats();renderDocs();show('doctors')"><i>${i}</i>${c}</div>`).join("")}
+function renderDocs(){let q=($("q").value||"").toLowerCase();
+let list=doctors.filter(d=>(selCat==="All"||d.cat===selCat)&&(!q||d.name.toLowerCase().includes(q)||d.cat.toLowerCase().includes(q)));
+$("docs").innerHTML=(selCat!=="All"?`<button class="btn ghost" onclick="selCat='All';renderCats();renderDocs()">Show all categories</button>`:"")+(list.map(docCard).join("")||"<p>No doctor found.</p>")}
+function pick(id){selDoc=doctors.find(d=>d.id===id);selSlot="";renderBook();show("book")}
+function renderBook(){let taken=appts.filter(a=>a.doc===selDoc.id&&a.status!=="cancelled").map(a=>a.time);
+$("bookCard").innerHTML=`<div class="doc"><div class="ava">${initials(selDoc.name)}</div><div><b>${selDoc.name}</b><div class="muted">${selDoc.cat} • Rs ${selDoc.fee.toLocaleString()}</div>
+<div class="stars">★★★★★ ${selDoc.rating} (${selDoc.reviews})</div></div></div>
+<label class="muted">Patient name</label><input id="patient" value="Demo Patient">
+<label class="muted">Date</label><input id="date" type="date" value="2027-01-05">
+<label class="muted">Available slots</label><div>${selDoc.slots.map(s=>`<span class="slot ${taken.includes(s)?'taken':''} ${selSlot===s?'on':''}" onclick="selSlot='${s}';renderBook()">${s}</span>`).join("")}</div>
+<button class="btn" onclick="confirmBook()">Confirm booking + WhatsApp</button>`}
+function confirmBook(){if(!selSlot)return toast("Pehle time slot choose karein");
+let a={id:"A"+(104+appts.length),doc:selDoc.id,patient:$("patient").value||"Demo Patient",date:$("date").value,time:selSlot,status:"confirmed",fee:selDoc.fee};
+appts.push(a);renderAll();show("home");toast("Booked "+a.id+" • WhatsApp confirmation sent")}
+function renderAppts(){$("myAppts").innerHTML=appts.slice(-3).reverse().map(a=>{let d=doctors.find(x=>x.id===a.doc);
+return `<div class="card"><div class="row"><b>${d.name}</b><span class="pill">${a.status}</span></div>
+<div class="muted">${a.patient} • ${a.date} • ${a.time} • Token ${a.id}</div>
+<button class="btn ghost" style="margin-top:8px" onclick="toast('WhatsApp reminder sent to ${a.patient}')">Send WhatsApp reminder</button></div>`}).join("")}
+function renderDash(){let rev=appts.filter(a=>a.status!=="cancelled").reduce((s,a)=>s+a.fee,0);
+$("kpis").innerHTML=`<div><b>${appts.length}</b>Appointments</div><div><b>${appts.filter(a=>a.status==="confirmed").length}</b>Confirmed</div>
+<div><b>Rs ${rev.toLocaleString()}</b>Revenue (demo)</div><div><b>${doctors.length}</b>Doctors</div>`;
+$("queue").innerHTML=appts.map(a=>{let d=doctors.find(x=>x.id===a.doc);return `<div class="card row"><div><b>${a.patient}</b><div class="muted">${d.name} • ${a.time} • ${a.id}</div></div><span class="pill">${a.status}</span></div>`}).join("")}
+function addMsg(t,me){$("chatBox").innerHTML+=`<div class="msg ${me?'me':''}">${t}</div>`}
+function sendChat(){let v=$("chatIn").value.trim();if(!v)return;addMsg(v,1);$("chatIn").value="";
+let m=v.toLowerCase(),r=m.includes("book")?"Sure, Doctors tab se doctor aur slot choose karein, booking confirm ho jayegi.":
+m.includes("fee")?"Har doctor ki fee profile par likhi hai, booking se pehle clear show hoti hai.":
+m.includes("report")?"Report ready hote hi WhatsApp par inform kar diya jayega.":
+"Thanks, reception jald reply karegi. Urgent ho to clinic call karein.";
+setTimeout(()=>addMsg(r),400)}
+function renderAll(){renderCats();renderDocs();renderBook();renderAppts();renderDash();
+if(!$("chatBox").innerHTML)addMsg("Assalam o Alaikum, clinic chat mein khush amdeed. Booking, fees ya timings pooch sakte hain.")}
+</script></body></html>
