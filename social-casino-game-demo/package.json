@@ -1,0 +1,8 @@
+{
+  "name": "social-casino-game-demo",
+  "version": "1.0.0",
+  "description": "Social casino game demo template with dummy coins only - no real money, no prizes, no cash value",
+  "scripts": {
+    "test": "node src/index.test.js"
+  }
+}

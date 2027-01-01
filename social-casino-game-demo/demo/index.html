@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Social Casino Game Demo — Dummy Coins Only, No Real Money</title>
+<meta name="description" content="Premium social casino game demo template: lobby, slots demo, roulette demo, cards, leaderboard and dummy-coin wallet. DEMO ONLY — no real money, no prizes, no cash value.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{--bg:#0b0618;--card:#1a1033;--card2:#241447;--gold:#f5c542;--pink:#ff4d8d;--teal:#22d3ee;--text:#fff;--muted:#b9aede;--radius:20px}
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(900px 500px at 80% -10%,#4c1d95 0,transparent 60%),radial-gradient(700px 400px at -10% 20%,#831843 0,transparent 55%),var(--bg);color:var(--text);min-height:100dvh;overflow-x:hidden}
+.wrap{max-width:520px;margin:0 auto;padding:16px 16px 110px}
+.demo-banner{position:sticky;top:10px;z-index:20;background:linear-gradient(90deg,#b45309,#f59e0b);color:#111;font-weight:800;text-align:center;padding:10px 12px;border-radius:14px;font-size:13px;letter-spacing:.02em;box-shadow:0 10px 30px rgba(245,158,11,.35)}
+header{padding:22px 4px 8px}
+.brand{font-size:13px;letter-spacing:.22em;color:var(--gold);font-weight:700}
+h1{font-size:34px;line-height:1.05;margin:8px 0}
+h1 span{background:linear-gradient(90deg,var(--gold),var(--pink),var(--teal));-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:var(--muted);font-size:15px;line-height:1.5}
+.wallet{margin:18px 0;background:linear-gradient(135deg,#312e81,#7c2d12);border:1px solid rgba(245,197,66,.45);border-radius:var(--radius);padding:18px;display:flex;justify-content:space-between;align-items:center;gap:12px;box-shadow:0 18px 40px rgba(0,0,0,.35)}
+.wallet small{color:#fde68a;letter-spacing:.14em;font-weight:700}
+.coins{font-size:30px;font-weight:900}
+.coins em{font-style:normal;color:var(--gold)}
+.btn{border:0;cursor:pointer;font-weight:800;border-radius:999px;padding:13px 20px;font-size:15px;transition:transform .15s,filter .15s}
+.btn:active{transform:scale(.96)}
+.btn-gold{background:linear-gradient(90deg,#f59e0b,#f5c542);color:#1a1000;box-shadow:0 10px 24px rgba(245,197,66,.35)}
+.btn-pink{background:linear-gradient(90deg,#ec4899,#ff4d8d);color:#fff;width:100%;padding:16px;font-size:17px}
+.btn-ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.18)}
+.screen{display:none;animation:rise .35s ease}
+.screen.active{display:block}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:16px}
+.game{background:linear-gradient(160deg,var(--card2),var(--card));border:1px solid rgba(255,255,255,.09);border-radius:var(--radius);padding:18px;cursor:pointer;transition:transform .15s}
+.game:active{transform:scale(.97)}
+.game .icon{font-size:42px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4))}
+.game h3{margin:10px 0 4px;font-size:18px}
+.game p{color:var(--muted);font-size:13px;line-height:1.45}
+.tag{display:inline-block;margin-top:10px;background:rgba(34,211,238,.15);color:var(--teal);font-size:11px;font-weight:800;padding:4px 9px;border-radius:999px;letter-spacing:.08em}
+.panel{background:rgba(26,16,51,.92);border:1px solid rgba(255,255,255,.1);border-radius:24px;padding:20px;margin-top:16px}
+.panel h2{font-size:24px;margin-bottom:6px}
+.panel .hint{color:var(--muted);font-size:14px;line-height:1.5;margin-bottom:16px}
+.reels{display:flex;gap:12px;justify-content:center;margin:18px 0}
+.reel{width:86px;height:104px;background:linear-gradient(180deg,#fff,#e9e4ff);border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:52px;box-shadow:inset 0 -10px 20px rgba(0,0,0,.15),0 14px 28px rgba(0,0,0,.35)}
+.reel.spinning{animation:shake .12s infinite}
+@keyframes shake{0%{transform:translateY(-3px)}50%{transform:translateY(3px)}100%{transform:translateY(-3px)}}
+.betrow{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0}
+.chip{width:52px;height:52px;border-radius:50%;border:4px dashed rgba(255,255,255,.75);background:#7c3aed;color:#fff;font-weight:900;cursor:pointer}
+.chip.sel{background:var(--gold);color:#111;border-color:#fff;transform:scale(1.1)}
+.result{text-align:center;font-weight:800;min-height:26px;margin:12px 0;color:var(--gold);font-size:17px}
+.wheel{width:230px;height:230px;margin:16px auto;border-radius:50%;background:conic-gradient(#16a34a 0 10deg,#dc2626 10deg 100deg,#111827 100deg 190deg,#dc2626 190deg 280deg,#111827 280deg 360deg);border:10px solid #f5c542;display:flex;align-items:center;justify-content:center;box-shadow:0 20px 44px rgba(0,0,0,.45)}
+.wheel.spinning{animation:spin 1.2s cubic-bezier(.15,.8,.25,1)}
+@keyframes spin{from{transform:rotate(0)}to{transform:rotate(1080deg)}}
+.wheel-core{width:104px;height:104px;border-radius:50%;background:#17102e;display:flex;flex-direction:column;align-items:center;justify-content:center;border:2px solid rgba(255,255,255,.2)}
+.wheel-core b{font-size:34px}.wheel-core small{color:var(--muted)}
+.choices{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:14px 0}
+.choice{padding:14px;border-radius:14px;border:2px solid transparent;color:#fff;font-weight:900;cursor:pointer}
+.choice.red{background:#dc2626}.choice.black{background:#111827}.choice.green{background:#16a34a}
+.choice.sel{border-color:var(--gold);transform:scale(1.04)}
+.cards{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0;perspective:700px}
+.playcard{width:66px;height:96px;background:#fff;color:#111;border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;font-size:22px;box-shadow:0 14px 28px rgba(0,0,0,.35);animation:flip .5s ease}
+.playcard.red{color:#dc2626}
+@keyframes flip{from{transform:rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
+.board{list-style:none}
+.board li{display:flex;align-items:center;gap:12px;padding:14px 6px;border-bottom:1px solid rgba(255,255,255,.08)}
+.rank{width:38px;height:38px;border-radius:50%;background:rgba(245,197,66,.16);color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:900;flex:none}
+.board .who{flex:1}.board .who small{display:block;color:var(--muted)}
+.board .amt{font-weight:900;color:var(--gold)}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(500px,calc(100vw - 24px));background:rgba(20,12,42,.94);backdrop-filter:blur(14px);border:1px solid rgba(255,255,255,.12);border-radius:22px;display:flex;padding:8px;gap:4px;z-index:30}
+nav button{flex:1;background:none;border:0;color:var(--muted);font-weight:700;font-size:11px;padding:9px 2px;border-radius:16px;cursor:pointer}
+nav button span{display:block;font-size:21px;margin-bottom:2px}
+nav button.active{background:linear-gradient(135deg,#7c3aed,#ec4899);color:#fff}
+footer{color:var(--muted);font-size:12px;text-align:center;line-height:1.6;margin-top:26px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="demo-banner">⚠️ DEMO ONLY — Dummy coins • No real money • No prizes • No cash value</div>
+  <header>
+    <div class="brand">FASTEK DOT • PORTFOLIO DEMO</div>
+    <h1>Social Casino<br><span>Game Demo</span></h1>
+    <p class="sub">Lobby, slots, roulette, cards, leaderboard aur dummy-coin wallet — premium mobile game UI template. Sirf demo coins, real money bilkul nahi.</p>
+  </header>
+
+  <section class="wallet" aria-label="Dummy coin wallet">
+    <div><small>DUMMY COIN WALLET</small><div class="coins"><em>🪙</em> <span id="balance">10,000</span></div><small style="letter-spacing:0;color:#e9d5ff">No cash value • cannot buy or withdraw</small></div>
+    <button class="btn btn-gold" id="bonusBtn" onclick="claimBonus()">+1,000 Bonus</button>
+  </section>
+
+  <main>
+    <section class="screen active" id="screen-lobby">
+      <div class="grid">
+        <article class="game" onclick="show('slots')"><div class="icon">🎰</div><h3>Slots Demo</h3><p>3-reel animated spin with dummy-coin wins.</p><span class="tag">DEMO</span></article>
+        <article class="game" onclick="show('roulette')"><div class="icon">🎡</div><h3>Roulette Demo</h3><p>Red, black or green — spin the wheel.</p><span class="tag">DEMO</span></article>
+        <article class="game" onclick="show('cards')"><div class="icon">🃏</div><h3>Cards Demo</h3><p>Draw a hand and see your score.</p><span class="tag">DEMO</span></article>
+        <article class="game" onclick="show('board')"><div class="icon">🏆</div><h3>Leaderboard</h3><p>Top dummy-coin players this week.</p><span class="tag">DUMMY DATA</span></article>
+      </div>
+      <div class="panel"><h2>How this demo works</h2><p class="hint">Ye ek portfolio / template demo hai jo dikhata hai ke social game lobby, wallet, games aur leaderboard kaise ban sakte hain. Coins sirf screen par hain — in ki koi qeemat nahi, na khareed sakte hain, na nikaal sakte hain, na koi prize milta hai.</p></div>
+    </section>
+
+    <section class="screen" id="screen-slots">
+      <div class="panel"><h2>🎰 Slots Demo</h2><p class="hint">Bet dummy coins mein hai. Teen same symbols = bara dummy-coin win.</p>
+        <div class="reels"><div class="reel" id="r0">🍒</div><div class="reel" id="r1">⭐</div><div class="reel" id="r2">💎</div></div>
+        <div class="betrow" id="slotBets"></div>
+        <div class="result" id="slotResult">Spin karo — dummy coins only</div>
+        <button class="btn btn-pink" onclick="spinSlots()">SPIN • DEMO</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-roulette">
+      <div class="panel"><h2>🎡 Roulette Demo</h2><p class="hint">Colour choose karo, wheel spin karo. Jeet sirf dummy coins mein.</p>
+        <div class="wheel" id="wheel"><div class="wheel-core"><b id="wheelNum">?</b><small id="wheelCol">demo</small></div></div>
+        <div class="choices">
+          <button class="choice red sel" data-c="red" onclick="pickColor(this)">RED ×2</button>
+          <button class="choice black" data-c="black" onclick="pickColor(this)">BLACK ×2</button>
+          <button class="choice green" data-c="green" onclick="pickColor(this)">GREEN ×36</button>
+        </div>
+        <div class="betrow" id="roulBets"></div>
+        <div class="result" id="roulResult">Apna colour choose karo</div>
+        <button class="btn btn-pink" onclick="spinRoulette()">SPIN WHEEL • DEMO</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-cards">
+      <div class="panel"><h2>🃏 Cards Demo</h2><p class="hint">5 cards draw karo. Score 21 ke qareeb best hai — sirf fun, koi paisa nahi.</p>
+        <div class="cards" id="hand"><div class="playcard">?</div><div class="playcard">?</div><div class="playcard">?</div><div class="playcard">?</div><div class="playcard">?</div></div>
+        <div class="result" id="cardResult">Draw dabao</div>
+        <button class="btn btn-pink" onclick="drawHand()">DRAW CARDS • DEMO</button>
+      </div>
+    </section>
+
+    <section class="screen" id="screen-board">
+      <div class="panel"><h2>🏆 Leaderboard</h2><p class="hint">Dummy players, dummy coins. Koi prize ya cash reward nahi hai.</p>
+        <ol class="board" id="boardList"></ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>DEMO ONLY — This is a social game UI template for portfolio purposes.<br>No real-money gambling, no deposits, no withdrawals, no prizes, no cash value.<br>Built by FastekDot • Rana Yasir</footer>
+</div>
+
+<nav aria-label="Demo screens">
+  <button class="active" data-s="lobby" onclick="show('lobby')"><span>🏠</span>Lobby</button>
+  <button data-s="slots" onclick="show('slots')"><span>🎰</span>Slots</button>
+  <button data-s="roulette" onclick="show('roulette')"><span>🎡</span>Roulette</button>
+  <button data-s="cards" onclick="show('cards')"><span>🃏</span>Cards</button>
+  <button data-s="board" onclick="show('board')"><span>🏆</span>Ranks</button>
+</nav>
+
+<script>
+let balance=10000, slotBet=100, roulBet=100, roulChoice='red', bonusClaimed=false;
+const fmt=n=>n.toLocaleString('en-US');
+function renderBalance(){document.getElementById('balance').textContent=fmt(balance)}
+function show(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active',s.id==='screen-'+id));
+  document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.s===id));
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+function claimBonus(){
+  if(bonusClaimed){alert('Daily dummy-coin bonus already claimed. No cash value.');return}
+  bonusClaimed=true;balance+=1000;renderBalance();
+  document.getElementById('bonusBtn').textContent='Claimed ✓';
+}
+function betChips(elId,current,setter){
+  const el=document.getElementById(elId);el.innerHTML='';
+  [10,50,100,500].forEach(v=>{
+    const b=document.createElement('button');b.className='chip'+(v===current?' sel':'');b.textContent=v;
+    b.onclick=()=>{setter(v);betChips(elId,v,setter)};el.appendChild(b);
+  });
+}
+betChips('slotBets',slotBet,v=>slotBet=v);
+betChips('roulBets',roulBet,v=>roulBet=v);
+
+const SYMBOLS=['🍒','🍋','🔔','⭐','💎','7️⃣'];
+const PAYOUTS={'🍒':5,'🍋':8,'🔔':12,'⭐':20,'💎':40,'7️⃣':77};
+function spinSlots(){
+  const out=document.getElementById('slotResult');
+  if(slotBet>balance){out.textContent='Dummy coins kam hain — bonus claim karo';return}
+  balance-=slotBet;renderBalance();
+  const reels=[0,1,2].map(i=>document.getElementById('r'+i));
+  reels.forEach(r=>r.classList.add('spinning'));
+  const tick=setInterval(()=>reels.forEach(r=>r.textContent=SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)]),90);
+  setTimeout(()=>{
+    clearInterval(tick);reels.forEach(r=>r.classList.remove('spinning'));
+    const final=reels.map(r=>r.textContent=SYMBOLS[Math.floor(Math.random()*SYMBOLS.length)]);
+    let mult=0;
+    if(final[0]===final[1]&&final[1]===final[2])mult=PAYOUTS[final[0]];
+    else if(final[0]===final[1]||final[1]===final[2]||final[0]===final[2])mult=2;
+    const win=slotBet*mult;balance+=win;renderBalance();
+    out.textContent=win>0?('🎉 +'+fmt(win)+' dummy coins (no cash value)'):'No win — dummy coins only, try again';
+    if(navigator.vibrate)navigator.vibrate(win>0?[40,60,40]:30);
+  },900);
+}
+function pickColor(btn){
+  roulChoice=btn.dataset.c;
+  document.querySelectorAll('.choice').forEach(c=>c.classList.toggle('sel',c===btn));
+}
+const REDS=new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+function spinRoulette(){
+  const out=document.getElementById('roulResult'),wheel=document.getElementById('wheel');
+  if(roulBet>balance){out.textContent='Dummy coins kam hain — bonus claim karo';return}
+  balance-=roulBet;renderBalance();
+  wheel.classList.remove('spinning');void wheel.offsetWidth;wheel.classList.add('spinning');
+  out.textContent='Wheel spinning… dummy coins only';
+  setTimeout(()=>{
+    const n=Math.floor(Math.random()*37);
+    const color=n===0?'green':(REDS.has(n)?'red':'black');
+    document.getElementById('wheelNum').textContent=n;
+    document.getElementById('wheelCol').textContent=color;
+    let mult=0;
+    if(roulChoice===color)mult=color==='green'?36:2;
+    const win=roulBet*mult;balance+=win;renderBalance();
+    out.textContent=win>0?('🎉 '+n+' '+color+' — +'+fmt(win)+' dummy coins'):(n+' '+color+' — no win, dummy coins only');
+    if(navigator.vibrate)navigator.vibrate(win>0?[40,60,40]:30);
+  },1250);
+}
+function drawHand(){
+  const ranks=['A','2','3','4','5','6','7','8','9','10','J','Q','K'],suits=['♠','♥','♦','♣'];
+  const deck=[];suits.forEach(s=>ranks.forEach(r=>deck.push({r,s})));
+  for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  const hand=deck.slice(0,5);
+  document.getElementById('hand').innerHTML=hand.map(c=>
+    '<div class="playcard'+((c.s==='♥'||c.s==='♦')?' red':'')+'"><span>'+c.r+'</span><span>'+c.s+'</span></div>').join('');
+  let total=hand.reduce((sum,c)=>sum+(c.r==='A'?11:['K','Q','J'].includes(c.r)?10:Number(c.r)),0);
+  let aces=hand.filter(c=>c.r==='A').length;
+  while(total>21&&aces>0){total-=10;aces--}
+  document.getElementById('cardResult').textContent='Score: '+total+(total===21?' — perfect 21! 🎉':'')+' • demo only';
+}
+const PLAYERS=[['Sara K.',98400],['Ali R.',87250],['John M.',76100],['Fatima S.',69800],['David L.',61250],['You (Demo)',10000],['Ayesha T.',5400],['Mike P.',3200]];
+document.getElementById('boardList').innerHTML=PLAYERS.map((p,i)=>
+  '<li><span class="rank">'+(i+1)+'</span><span class="who">'+p[0]+'<small>dummy coins • no prize</small></span><span class="amt">🪙 '+fmt(p[1])+'</span></li>').join('');
+renderBalance();
+</script>
+</body>
+</html>

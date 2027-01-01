@@ -1,0 +1,16 @@
+{
+  "businessName": "Your Game Studio",
+  "logo": "logo.png",
+  "primaryColor": "#7c3aed",
+  "accentColor": "#f5c542",
+  "demoOnly": true,
+  "currency": "DUMMY_COINS",
+  "realMoney": false,
+  "deposits": false,
+  "withdrawals": false,
+  "cashPrizes": false,
+  "payments": false,
+  "startingDummyCoins": 10000,
+  "dailyBonusDummyCoins": 1000,
+  "notice": "DEMO ONLY - dummy coins, no real money, no prizes, no cash value."
+}
