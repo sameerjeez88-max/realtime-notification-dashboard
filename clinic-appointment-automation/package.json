@@ -1,0 +1,8 @@
+{
+  "name": "clinic-appointment-automation",
+  "version": "1.0.0",
+  "description": "Clinic appointment automation with WhatsApp booking, availability calendar, reminders and daily reports",
+  "scripts": {
+    "test": "node src/index.test.js"
+  }
+}

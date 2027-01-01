@@ -1,0 +1,16 @@
+{
+  "clinicName": "Your Clinic",
+  "logo": "logo.png",
+  "address": "Your clinic address",
+  "phone": "+92 300 0000000",
+  "whatsapp": "+92 300 0000000",
+  "email": "clinic@example.com",
+  "currency": "PKR",
+  "timezone": "Asia/Karachi",
+  "primaryColor": "#0e7c86",
+  "accentColor": "#ff7a59",
+  "reminderHours": [
+    24,
+    2
+  ]
+}

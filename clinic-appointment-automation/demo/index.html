@@ -1,0 +1,148 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clinic Appointment Automation — Live Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:linear-gradient(160deg,#062a30,#0e7c86 55%,#12a5a0);color:#123;min-height:100vh;padding:14px}
+.wrap{max-width:980px;margin:auto}
+.hero{color:#fff;padding:22px 6px 14px}.hero h1{font-size:clamp(26px,5vw,42px);line-height:1.1}.hero p{opacity:.92;margin-top:8px;max-width:640px}
+.badge{display:inline-block;background:#ff7a59;color:#fff;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:700;letter-spacing:.04em}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px;margin-top:14px}
+.card{background:#fff;border-radius:20px;padding:18px;box-shadow:0 18px 40px rgba(0,0,0,.22);min-width:0}
+.card h2{font-size:17px;margin-bottom:12px;color:#0a4a52}
+label{font-size:12px;font-weight:700;color:#567;display:block;margin:10px 0 4px}
+input,select{width:100%;padding:11px 12px;border:1.5px solid #d7e6e8;border-radius:12px;font-size:15px}
+button{background:#0e7c86;color:#fff;border:0;padding:12px 16px;border-radius:12px;font-weight:700;cursor:pointer;width:100%;margin-top:12px;font-size:15px}
+button:active{transform:scale(.98)} .coral{background:#ff7a59}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center}
+.kpi{background:#eef7f7;border-radius:14px;padding:10px 4px}.kpi b{font-size:20px;color:#0a4a52;display:block}.kpi span{font-size:11px;color:#678}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day{border:1.5px solid #d7e6e8;border-radius:12px;padding:8px 2px;text-align:center;cursor:pointer;font-size:12px}
+.day.sel{background:#0e7c86;color:#fff;border-color:#0e7c86}.day.off{opacity:.35;cursor:not-allowed}
+.day b{display:block;font-size:16px}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.slot{padding:9px 13px;border-radius:999px;border:1.5px solid #0e7c86;color:#0a4a52;background:#fff;cursor:pointer;font-weight:700;font-size:13px;width:auto;margin:0}
+.slot.sel{background:#ff7a59;border-color:#ff7a59;color:#fff}.slot.taken{opacity:.35;text-decoration:line-through;cursor:not-allowed}
+.chat{background:#e7f3ec;border-radius:16px;padding:12px;height:300px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:85%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.45;white-space:pre-line}
+.bot{background:#fff;align-self:flex-start;border-bottom-left-radius:4px}.me{background:#c9f0d4;align-self:flex-end;border-bottom-right-radius:4px}
+.row{display:flex;gap:8px}.row input{flex:1}.row button{width:auto;margin-top:0}
+.bar{display:flex;align-items:center;gap:8px;font-size:12.5px;margin:7px 0}.bar i{display:block;height:12px;border-radius:99px;background:linear-gradient(90deg,#0e7c86,#12c2a0)}
+.bar span{width:118px;color:#456}.bar em{font-style:normal;font-weight:700}
+.list div{padding:9px 0;border-bottom:1px solid #edf3f3;font-size:13.5px}.list b{color:#0a4a52}
+.pill{float:right;background:#fff1ec;color:#c24a2b;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700}
+.note{font-size:12px;color:#789;margin-top:10px;line-height:1.5}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(90px);background:#062a30;color:#fff;padding:13px 20px;border-radius:14px;transition:.35s;max-width:92vw;text-align:center;font-size:14px;z-index:9}
+#toast.show{transform:translateX(-50%)}
+.sw{display:flex;gap:8px}.sw i{width:34px;height:34px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+@media(max-width:520px){.kpis{grid-template-columns:repeat(2,1fr)}}
+</style></head><body><div class="wrap">
+<div class="hero"><span class="badge">WHATSAPP BOOKING • CALENDAR • REPORTS</span>
+<h1 id="clinicName">Clinic Appointment Automation</h1>
+<p>Patients book on WhatsApp, the calendar blocks double-bookings, reminders go out 24h and 2h before, and reception gets a daily report. Functional demo with dummy data.</p></div>
+
+<div class="grid">
+<section class="card"><h2>🔐 Login</h2>
+<label>Email</label><input id="email" value="admin@example.com">
+<label>Password</label><input id="pass" type="password" value="demo1234">
+<button onclick="login()">Login to Dashboard</button>
+<p class="note" id="loginNote">Demo pre-filled. Roles: admin, doctor, patient.</p>
+<h2 style="margin-top:18px">📊 Today at a glance</h2>
+<div class="kpis">
+<div class="kpi"><b id="kTotal">6</b><span>Appointments</span></div>
+<div class="kpi"><b id="kConf">3</b><span>Confirmed</span></div>
+<div class="kpi"><b id="kRev">9.5k</b><span>Revenue PKR</span></div>
+<div class="kpi"><b id="kDoc">2</b><span>Doctors on duty</span></div></div></section>
+
+<section class="card"><h2>📅 Availability Calendar</h2>
+<label>Doctor</label><select id="doctor" onchange="renderCal()">
+<option value="d1">Dr. Ayesha Khan — General Physician • PKR 2,000</option>
+<option value="d2">Dr. Bilal Ahmed — Cardiologist • PKR 3,500</option>
+<option value="d3">Dr. Sara Malik — Dermatologist • PKR 3,000</option>
+<option value="d4">Dr. Omar Farooq — Pediatrician • PKR 2,500</option></select>
+<div class="cal" id="cal" style="margin-top:12px"></div>
+<div class="slots" id="slots"></div>
+<label>Patient name</label><input id="patient" value="Amina Shah">
+<label>WhatsApp number</label><input id="phone" value="+92 300 9999999">
+<button class="coral" onclick="book()">Confirm Booking + WhatsApp</button>
+<p class="note">Taken slots are crossed out — double-booking is blocked automatically.</p></section>
+
+<section class="card"><h2>💬 WhatsApp Booking Chat</h2>
+<div class="chat" id="chat"></div>
+<div class="row" style="margin-top:10px"><input id="chatIn" placeholder="Type reply… e.g. 1" onkeydown="if(event.key==='Enter')sendChat()">
+<button onclick="sendChat()">Send</button></div>
+<button onclick="startChat()" style="background:#25a35a">▶ Start: patient sends “BOOK”</button>
+<p class="note">Try: 1 → 2027-01-04 → 11:00 → your name → phone. Confirmation + reference is generated.</p></section>
+
+<section class="card"><h2>⏰ Reminders Queue</h2><div class="list" id="reminders"></div>
+<h2 style="margin-top:16px">📈 Daily Report — 2027-01-02</h2><div id="report"></div>
+<p class="note">Revenue counts confirmed + completed. No-show and cancelled are tracked separately for follow-up.</p></section>
+
+<section class="card"><h2>🎨 White-Label Branding</h2>
+<label>Clinic name</label><input id="brandName" value="Clinic Appointment Automation" oninput="document.getElementById('clinicName').textContent=this.value">
+<label>Brand colour</label><div class="sw">
+<i style="background:#0e7c86" onclick="theme('#062a30','#0e7c86')"></i>
+<i style="background:#5b4bc4" onclick="theme('#1d1748','#5b4bc4')"></i>
+<i style="background:#b23a6d" onclick="theme('#3d0f26','#b23a6d')"></i>
+<i style="background:#1d7a3a" onclick="theme('#0b2e16','#1d7a3a')"></i></div>
+<p class="note">Buyer adds own logo, name, address, colours and WhatsApp number from settings — no code changes. Database + setup guide included in the project.</p></section>
+</div></div><div id="toast"></div>
+<script>
+const doctors={d1:{name:"Dr. Ayesha Khan",fee:2000,days:[1,2,3,4,5,6],slots:["09:00","09:30","10:00","10:30","11:00","11:30"]},
+d2:{name:"Dr. Bilal Ahmed",fee:3500,days:[1,3,5],slots:["10:00","10:30","11:00","12:00","12:30"]},
+d3:{name:"Dr. Sara Malik",fee:3000,days:[2,4,6],slots:["14:00","14:30","15:00","15:30","16:00"]},
+d4:{name:"Dr. Omar Farooq",fee:2500,days:[1,2,3,4,5],slots:["09:00","09:30","10:00","11:00","11:30"]}};
+let booked={"d1|2027-01-02|09:00":1,"d1|2027-01-02|09:30":1,"d2|2027-01-02|10:00":1,"d4|2027-01-02|09:00":1};
+let selDate="2027-01-02",selTime="",seq=1007,total=6,conf=3,rev=9500;
+const $=id=>document.getElementById(id);
+function toast(t){const e=$("toast");e.textContent=t;e.classList.add("show");setTimeout(()=>e.classList.remove("show"),3400)}
+function login(){if($("pass").value==="demo1234"){$("loginNote").textContent="✅ Logged in as Reception Admin (dummy data).";toast("Welcome, Reception Admin")}else toast("Invalid password — demo password is pre-filled")}
+function dates(){const out=[];let d=new Date("2027-01-02T00:00:00Z");for(let i=0;i<7;i++){out.push(new Date(d));d.setUTCDate(d.getUTCDate()+1)}return out}
+function renderCal(){const doc=doctors[$("doctor").value];selTime="";
+ $("cal").innerHTML=dates().map(d=>{const iso=d.toISOString().slice(0,10),wd=d.getUTCDay(),work=doc.days.includes(wd);
+  return `<div class="day ${iso===selDate?'sel':''} ${work?'':'off'}" onclick="${work?`pickDate('${iso}')`:''}">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][wd]}<b>${d.getUTCDate()}</b>${work?"open":"off"}</div>`}).join("");
+ renderSlots()}
+function pickDate(iso){selDate=iso;renderCal()}
+function renderSlots(){const docId=$("doctor").value,doc=doctors[docId];
+ $("slots").innerHTML=doc.slots.map(t=>{const taken=booked[docId+"|"+selDate+"|"+t];
+  return `<button class="slot ${taken?'taken':''} ${t===selTime?'sel':''}" ${taken?"disabled":""} onclick="selTime='${t}';renderSlots()">${t}</button>`}).join("")}
+function addReminder(ref,patient,date,time){$("reminders").insertAdjacentHTML("afterbegin",
+ `<div><b>${patient}</b> <span class="pill">${ref}</span><br>24h + 2h WhatsApp reminder • ${date} ${time}</div>`)}
+function book(){if(!selTime)return toast("Pehle available time slot choose karein");
+ const docId=$("doctor").value,doc=doctors[docId],ref="APT-2027-"+(seq++);
+ booked[docId+"|"+selDate+"|"+selTime]=1;total++;conf++;rev+=doc.fee;
+ $("kTotal").textContent=total;$("kConf").textContent=conf;$("kRev").textContent=(rev/1000)+"k";
+ addReminder(ref,$("patient").value,selDate,selTime);renderSlots();renderReport();
+ toast(`✅ ${ref} confirmed — WhatsApp confirmation sent to ${$("phone").value}`)}
+// WhatsApp flow
+let flow=null;
+function msg(text,me){$("chat").insertAdjacentHTML("beforeend",`<div class="msg ${me?'me':'bot'}">${text}</div>`);$("chat").scrollTop=99999}
+function startChat(){$("chat").innerHTML="";flow={step:"doctor"};msg("BOOK",1);
+ msg("Welcome! Choose a doctor:\n1. Dr. Ayesha Khan — General Physician\n2. Dr. Bilal Ahmed — Cardiologist\n3. Dr. Sara Malik — Dermatologist\n4. Dr. Omar Farooq — Pediatrician")}
+function sendChat(){const t=$("chatIn").value.trim();if(!t)return;$("chatIn").value="";msg(t,1);
+ if(!flow){msg("Send BOOK to start booking.");return}
+ if(flow.step==="doctor"){const id="d"+t;if(!doctors[id])return msg("Please reply with a doctor number 1–4.");
+  flow={step:"date",doc:id};msg(`You chose ${doctors[id].name}. Reply with a date (YYYY-MM-DD), e.g. 2027-01-04.`)}
+ else if(flow.step==="date"){if(!/^\d{4}-\d{2}-\d{2}$/.test(t))return msg("Please send date as YYYY-MM-DD.");
+  const doc=doctors[flow.doc],free=doc.slots.filter(s=>!booked[flow.doc+"|"+t+"|"+s]);
+  if(!free.length)return msg("No slots that day. Choose another date.");
+  flow={...flow,step:"time",date:t};msg("Available times: "+free.join(", ")+". Reply with a time.")}
+ else if(flow.step==="time"){if(booked[flow.doc+"|"+flow.date+"|"+t])return msg("That time is taken. Choose another available time.");
+  flow={...flow,step:"name",time:t};msg("Please reply with the patient full name.")}
+ else if(flow.step==="name"){flow={...flow,step:"phone",patient:t};msg("Please reply with the WhatsApp phone number.")}
+ else if(flow.step==="phone"){const doc=doctors[flow.doc],ref="APT-2027-"+(seq++);
+  booked[flow.doc+"|"+flow.date+"|"+flow.time]=1;total++;conf++;rev+=doc.fee;
+  $("kTotal").textContent=total;$("kConf").textContent=conf;$("kRev").textContent=(rev/1000)+"k";
+  addReminder(ref,flow.patient,flow.date,flow.time);renderSlots();renderReport();
+  msg(`✅ Appointment confirmed with ${doc.name} on ${flow.date} at ${flow.time}.\nReference: ${ref} • Fee: PKR ${doc.fee}\nReminders will be sent 24h and 2h before. Reply CANCEL or RESCHEDULE anytime.`);
+  flow=null}}
+function renderReport(){const rows=[["Confirmed",conf],["Completed",1],["Cancelled",1],["No-show",1],["WhatsApp bookings",4]];
+ const max=Math.max(...rows.map(r=>r[1]));
+ $("report").innerHTML=rows.map(r=>`<div class="bar"><span>${r[0]}</span><i style="width:${Math.max(8,r[1]/max*150)}px"></i><em>${r[1]}</em></div>`).join("")+
+ `<p class="note"><b>Revenue today: PKR ${rev.toLocaleString()}</b> • Daily report auto-sent to owner on WhatsApp at closing.</p>`}
+function theme(a,b){document.body.style.background=`linear-gradient(160deg,${a},${b} 55%,#12a5a0)`;toast("Brand colour updated live")}
+$("reminders").innerHTML=
+ `<div><b>Fatima Noor</b> <span class="pill">APT-2027-1001</span><br>2h reminder due • 2027-01-02 09:00</div>
+  <div><b>Maryam Iqbal</b> <span class="pill">APT-2027-1003</span><br>24h reminder sent • 2027-01-02 10:00</div>
+  <div><b>No-show follow-up</b> <span class="pill">APT-2027-1004</span><br>WhatsApp rebooking message queued</div>`;
+renderCal();renderReport();
+</script></body></html>
