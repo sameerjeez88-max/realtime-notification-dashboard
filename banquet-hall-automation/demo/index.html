@@ -1,0 +1,103 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Banquet Hall Automation — Live Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Georgia,'Times New Roman',serif}body{background:#1a0a10;color:#f7ead2;overflow-x:hidden}
+:root{--brand:#6d1028;--gold:#c9a24b}
+.wrap{max-width:480px;margin:auto;padding:18px 16px 96px}
+.hero{background:linear-gradient(150deg,var(--brand),#2b0714 70%);border:1px solid #c9a24b55;border-radius:26px;padding:26px 20px;text-align:center;animation:fade .7s ease}
+.hero .orn{color:var(--gold);letter-spacing:6px}.hero h1{font-size:30px;margin:8px 0}.hero p{font-family:Arial,sans-serif;font-size:13px;opacity:.85}
+@keyframes fade{from{opacity:0;transform:translateY(14px)}to{opacity:1}}
+.card{background:#fff8ec;color:#33101c;border-radius:20px;padding:18px;margin-top:16px;box-shadow:0 14px 34px #0008;animation:fade .6s ease}
+.card h2{font-size:19px;margin-bottom:10px}.card p,.card li{font-family:Arial,sans-serif;font-size:13.5px;line-height:1.55}
+label{font-family:Arial,sans-serif;font-size:12px;font-weight:bold;display:block;margin:12px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #d9c39a;border-radius:12px;background:#fff;font-size:15px}
+button{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(90deg,var(--brand),#9c1b3f);color:#ffe9b8;font-weight:bold;font-size:15px;margin-top:16px;cursor:pointer;transition:.25s}
+button:active{transform:scale(.98)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}.kpi{background:#fff;border:1px solid #ecd9ae;border-radius:16px;padding:14px;text-align:center}
+.kpi b{font-size:21px;color:var(--brand);display:block}.kpi span{font-family:Arial,sans-serif;font-size:11px;color:#7a5b3a}
+.pkg{border:1.5px solid #e4cfa3;border-radius:16px;padding:14px;margin-top:10px;background:#fff;cursor:pointer;transition:.25s}
+.pkg.sel{border-color:var(--brand);box-shadow:0 8px 22px #6d102833;transform:translateY(-2px)}
+.pkg b{font-size:17px}.pkg .price{float:right;color:var(--brand);font-weight:bold}
+.chip{display:inline-block;background:#f3e3bd;border-radius:20px;padding:3px 10px;font-family:Arial,sans-serif;font-size:11px;margin:6px 4px 0 0}
+.row{display:flex;justify-content:space-between;font-family:Arial,sans-serif;font-size:14px;padding:7px 0;border-bottom:1px dashed #e0cda4}
+.row.total{font-weight:bold;font-size:17px;color:var(--brand);border:0}
+.extra{display:flex;gap:10px;align-items:center;font-family:Arial,sans-serif;font-size:14px;padding:9px 0;border-bottom:1px solid #f0e2c4}
+.extra input{width:20px;height:20px;accent-color:var(--brand)}
+.msg{background:#e9f7ee;border:1px solid #bfe3cc;color:#14532d;border-radius:14px;padding:13px;font-family:Arial,sans-serif;font-size:13.5px;margin-top:12px;display:none;line-height:1.55}
+.screen{display:none}.screen.on{display:block}
+nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:calc(100vw - 28px);max-width:452px;background:#2b0714ee;border:1px solid #c9a24b66;border-radius:22px;display:flex;padding:8px;backdrop-filter:blur(8px)}
+nav button{margin:0;background:transparent;color:#e8d5ae;font-family:Arial,sans-serif;font-size:11px;padding:10px 2px;border-radius:14px}
+nav button.on{background:var(--gold);color:#2b0714}
+.sw{display:flex;gap:10px;margin-top:8px}.sw i{width:38px;height:38px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 3px 10px #0005}
+.small{font-family:Arial,sans-serif;font-size:12px;opacity:.75;margin-top:8px}
+</style></head><body><div class="wrap">
+<div class="hero"><div class="orn">✦ ✦ ✦</div><h1 id="brandName">Crystal Banquet</h1><p>Banquet Hall Automation · Weddings · Walima · Corporate Events<br>Demo data — sab kuch functional hai, try karein</p></div>
+
+<section class="screen on" id="s-home">
+<div class="card"><h2>🔐 Login</h2>
+<label>Email</label><input id="email" value="admin@demo.banquet">
+<label>Password</label><input id="pass" type="password" value="demo1234">
+<label>Role</label><select id="role"><option>Admin</option><option>Sales</option><option>Customer</option></select>
+<button onclick="login()">Login karein</button><div class="msg" id="loginMsg"></div></div>
+<div class="card"><h2>📊 Dashboard</h2><div class="kpis">
+<div class="kpi"><b>3</b><span>Halls</span></div><div class="kpi"><b id="kBook">3</b><span>Bookings</span></div>
+<div class="kpi"><b>Rs 49.9L</b><span>Total Revenue</span></div><div class="kpi"><b>4</b><span>New Enquiries</span></div></div>
+<p class="small">Crystal Ballroom (800) · Royal Garden Marquee (1200) · Pearl Hall (350)</p></div>
+<div class="card"><h2>📅 Upcoming Bookings</h2>
+<div class="row"><span>Hira Shah — Wedding</span><b>14 Feb</b></div>
+<div class="row"><span>Ali Raza — Walima</span><b>13 Mar</b></div>
+<div class="row"><span>Mahnoor — Mehndi ✓</span><b>Done</b></div></div>
+</section>
+
+<section class="screen" id="s-pkg"><div class="card"><h2>🎁 Packages (per guest)</h2><div id="pkgs"></div>
+<p class="small">Package select karein, phir Quote screen par total khud ban jayega.</p></div></section>
+
+<section class="screen" id="s-quote"><div class="card"><h2>🧮 Quotation & Booking</h2>
+<label>Customer name</label><input id="cust" value="Ayesha Khan">
+<label>Event type</label><select id="etype"><option>Wedding</option><option>Walima</option><option>Mehndi</option><option>Birthday</option><option>Corporate Dinner</option></select>
+<label>Event date</label><input id="date" type="date" value="2027-04-10">
+<label>Guests</label><input id="guests" type="number" value="400" oninput="calc()">
+<label>Budget (Rs)</label><input id="budget" type="number" value="1200000" oninput="calc()">
+<label>Hall</label><select id="hall"><option value="800">Crystal Ballroom — 800</option><option value="1200">Royal Garden Marquee — 1200</option><option value="350">Pearl Hall — 350</option></select>
+<label>Extras</label><div id="extras"></div>
+<div id="bill" style="margin-top:14px"></div>
+<button onclick="book()">Date Block / Booking Confirm</button><div class="msg" id="bookMsg"></div></div></section>
+
+<section class="screen" id="s-follow"><div class="card"><h2>💬 Follow-ups (WhatsApp ready)</h2><div id="fups"></div></div></section>
+
+<section class="screen" id="s-set"><div class="card"><h2>⚙️ White-Label Settings</h2>
+<label>Hall / business name</label><input id="bname" value="Crystal Banquet" oninput="document.getElementById('brandName').textContent=this.value">
+<label>Brand colour</label><div class="sw">
+<i style="background:#6d1028" onclick="setC('#6d1028')"></i><i style="background:#0f4c5c" onclick="setC('#0f4c5c')"></i>
+<i style="background:#14532d" onclick="setC('#14532d')"></i><i style="background:#3b0764" onclick="setC('#3b0764')"></i></div>
+<p class="small">Client apna logo, naam, address aur colours settings se badal sakta hai — code change nahi karna padta. Database setup guide project mein shamil hai.</p></div></section>
+</div>
+<nav>
+<button class="on" onclick="go('home',this)">🏠<br>Home</button>
+<button onclick="go('pkg',this)">🎁<br>Packages</button>
+<button onclick="go('quote',this)">🧮<br>Quote</button>
+<button onclick="go('follow',this)">💬<br>Follow-up</button>
+<button onclick="go('set',this)">⚙️<br>Settings</button></nav>
+<script>
+const packages=[{n:'Silver',p:1800,min:100,f:['Hall','Standard menu','Basic decor']},{n:'Gold',p:2600,min:150,f:['Premium menu','Stage decor','Bridal room']},{n:'Platinum',p:3600,min:200,f:['Royal menu','Theme decor','Live counters','Valet']},{n:'Royal Signature',p:5200,min:300,f:['Full venue','Luxury theme','Photography','Valet + security']}];
+const extras=[{n:'Stage & floral decor',p:85000},{n:'Photography + video',p:120000},{n:'Live BBQ counter',p:95000},{n:'Valet parking',p:45000}];
+let sel=1,booked=false;
+const fmt=n=>'Rs '+n.toLocaleString('en-PK');
+function go(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById('s-'+id).classList.add('on');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');window.scrollTo({top:0,behavior:'smooth'});}
+function login(){const m=document.getElementById('loginMsg');m.style.display='block';m.textContent='✅ Welcome! '+document.getElementById('role').value+' login ho gaya (demo). Ab Packages aur Quote try karein.';}
+function renderPkgs(){document.getElementById('pkgs').innerHTML=packages.map((p,i)=>`<div class="pkg ${i===sel?'sel':''}" onclick="sel=${i};renderPkgs();calc()"><b>${p.n}</b><span class="price">${fmt(p.p)}/guest</span><div>${p.f.map(f=>`<span class="chip">${f}</span>`).join('')}</div><p class="small">Minimum ${p.min} guests</p></div>`).join('');}
+function renderExtras(){document.getElementById('extras').innerHTML=extras.map((e,i)=>`<label class="extra"><input type="checkbox" id="ex${i}" ${i===0?'checked':''} onchange="calc()"> ${e.n} — ${fmt(e.p)}</label>`).join('');}
+function calc(){const g=+document.getElementById('guests').value||0,b=+document.getElementById('budget').value||0,p=packages[sel];
+const base=p.p*g,ex=extras.reduce((s,e,i)=>s+(document.getElementById('ex'+i).checked?e.p:0),0),total=base+ex,adv=Math.round(total*.3);
+document.getElementById('bill').innerHTML=`<div class="row"><span>${p.n} × ${g} guests</span><b>${fmt(base)}</b></div><div class="row"><span>Extras</span><b>${fmt(ex)}</b></div><div class="row total"><span>Total Quotation</span><span>${fmt(total)}</span></div><div class="row"><span>Advance (30%) to confirm</span><b>${fmt(adv)}</b></div><div class="row"><span>Budget status</span><b>${total<=b?'✅ Budget ke andar':'⚠️ Budget se zyada'}</b></div>`;return{total,adv,p,g};}
+function book(){const q=calc(),m=document.getElementById('bookMsg');m.style.display='block';
+const cap=+document.getElementById('hall').value;
+if(q.g>cap){m.textContent='⚠️ Guests hall capacity ('+cap+') se zyada hain, bara hall select karein.';return;}
+if(booked){m.textContent='⚠️ Ye date pehle hi block ho chuki hai — double booking rok di gayi.';return;}
+booked=true;document.getElementById('kBook').textContent='4';
+m.textContent=`✅ Booking confirm! Reference BKG-1004 · ${document.getElementById('cust').value} · ${document.getElementById('etype').value} · ${document.getElementById('date').value} · ${q.p.n} package · Total ${fmt(q.total)} · Advance ${fmt(q.adv)}. WhatsApp confirmation bhej di gayi (demo).`;}
+const fups=[['Ayesha Khan','Wedding · 14 Feb · 400 guests',2],['Fatima Noor','Birthday · 20 Jan · 150 guests',5],['Usman Tariq','Corporate Dinner · 2 Feb · 250 guests',1]];
+document.getElementById('fups').innerHTML=fups.map(f=>`<div class="pkg"><b>${f[0]}</b><span class="price">${f[2]} din pehle</span><p>${f[1]}</p><p class="small">“Assalam-o-Alaikum ${f[0]}, aap ki enquiry ke liye quotation tayyar hai. Hall visit ke liye time confirm karein?”</p></div>`).join('');
+function setC(c){document.documentElement.style.setProperty('--brand',c);}
+renderPkgs();renderExtras();calc();
+</script></body></html>

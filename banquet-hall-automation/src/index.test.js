@@ -1,0 +1,15 @@
+const assert=require('assert');const app=require('./index');let n=0;const t=(name,fn)=>{fn();n++;console.log('ok -',name);};
+t('login roles',()=>{assert.strictEqual(app.login('admin@demo.banquet','demo1234').role,'Admin');assert.throws(()=>app.login('admin@demo.banquet','wrong'));});
+t('recommend within budget',()=>{const r=app.recommendPackages(400,1200000);assert.ok(r.some(p=>p.name==='Gold'));assert.ok(!r.some(p=>p.name==='Royal Signature'));});
+t('availability free date',()=>{assert.strictEqual(app.checkAvailability('H1','2027-04-10',400).available,true);});
+t('availability clash blocked',()=>{assert.strictEqual(app.checkAvailability('H1','2027-02-14',400).available,false);});
+t('capacity blocked',()=>{assert.strictEqual(app.checkAvailability('H3','2027-04-10',500).available,false);});
+t('quotation maths',()=>{const q=app.createQuotation({packageId:'PK2',guests:400,extraIds:['EX1']});assert.strictEqual(q.base,1040000);assert.strictEqual(q.total,1125000);assert.strictEqual(q.advanceDue,337500);});
+t('quotation discount',()=>{const q=app.createQuotation({packageId:'PK1',guests:200,discountPercent:10});assert.strictEqual(q.total,324000);});
+t('min guests enforced',()=>{assert.throws(()=>app.createQuotation({packageId:'PK4',guests:100}));});
+t('add enquiry',()=>{const e=app.addEnquiry({customer:'Test',date:'2027-05-01',guests:300,budget:900000,eventType:'Wedding'});assert.strictEqual(e.status,'New');});
+t('booking creates reference',()=>{const b=app.bookEvent({customer:'Test',hallId:'H3',packageId:'PK1',date:'2027-05-02',guests:200});assert.ok(b.id.startsWith('BKG-'));assert.strictEqual(b.status,'Booked');});
+t('double booking blocked',()=>{assert.throws(()=>app.bookEvent({customer:'X',hallId:'H3',packageId:'PK1',date:'2027-05-02',guests:200}));});
+t('follow-ups + message',()=>{const f=app.followUps(1);assert.ok(f.length>=2);assert.ok(f[0].message.includes('quotation'));});
+t('dashboard totals',()=>{const d=app.dashboard();assert.strictEqual(d.halls,3);assert.ok(d.revenue>0);assert.ok(d.advanceCollected>0);});
+console.log(`\n${n}/${n} tests pass`);

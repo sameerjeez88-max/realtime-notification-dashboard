@@ -1,0 +1,1 @@
+{"description":"Banquet hall automation app with halls, packages, quotations, bookings and follow-ups","name":"banquet-hall-automation","scripts":{"test":"node src/index.test.js"},"version":"1.0.0"}
