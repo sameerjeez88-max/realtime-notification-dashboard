@@ -1,0 +1,68 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ecommerce Automation App — Live Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,sans-serif}body{background:#0b1020;color:#eef1ff}
+.wrap{max-width:480px;margin:0 auto;padding:18px 16px 96px;min-height:100vh;background:radial-gradient(600px 300px at 80% -5%,#7c3aed55,transparent),radial-gradient(500px 260px at 0% 10%,#f9731655,transparent),#0b1020}
+.hero{background:linear-gradient(135deg,#6d28d9,#db2777 60%,#f97316);border-radius:26px;padding:22px;box-shadow:0 20px 40px #0008}
+.hero h1{font-size:26px}.hero p{opacity:.9;font-size:13px;margin-top:6px}.badge{display:inline-block;background:#ffffff2b;padding:4px 10px;border-radius:99px;font-size:11px;margin-bottom:10px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}.kpi{background:#151b33;border:1px solid #ffffff14;border-radius:18px;padding:16px}.kpi b{font-size:22px;display:block}.kpi span{font-size:12px;color:#9aa3c7}
+.card{background:#151b33;border:1px solid #ffffff14;border-radius:18px;padding:16px;margin:12px 0}
+input,select{width:100%;padding:13px;border-radius:12px;border:1px solid #ffffff22;background:#0e1430;color:#fff;margin:6px 0}
+button{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border:0;padding:13px 18px;border-radius:12px;font-weight:700;cursor:pointer;width:100%}
+button.ghost{background:#ffffff14}.row{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.prod{display:flex;gap:12px}.thumb{width:64px;height:64px;border-radius:16px;display:grid;place-items:center;font-size:28px;background:linear-gradient(135deg,#312e81,#7c3aed)}
+.price{color:#fb923c;font-weight:800}.old{color:#8b93b8;text-decoration:line-through;font-size:12px}.chip{display:inline-block;background:#ffffff14;padding:3px 9px;border-radius:99px;font-size:11px;margin:2px}.chip.out{opacity:.4;text-decoration:line-through}.chip.low{background:#f9731633;color:#fdba74}
+.pill{font-size:11px;padding:4px 10px;border-radius:99px;background:#22c55e26;color:#86efac}.pill.warn{background:#f9731626;color:#fdba74}
+.timeline{display:flex;justify-content:space-between;margin:14px 0}.step{text-align:center;font-size:9px;color:#8b93b8;flex:1}.dot{width:16px;height:16px;border-radius:50%;background:#2a3358;margin:0 auto 5px}.step.done{color:#eef1ff}.step.done .dot{background:linear-gradient(135deg,#7c3aed,#f97316)}
+.screen{display:none;animation:fade .35s}.screen.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:calc(100% - 28px);max-width:452px;background:#151b33ee;backdrop-filter:blur(12px);border:1px solid #ffffff1a;border-radius:22px;display:flex;padding:8px}
+nav button{flex:1;background:none;color:#9aa3c7;font-size:11px;padding:10px 2px}nav button.active{background:linear-gradient(135deg,#7c3aed,#db2777);color:#fff;border-radius:14px}
+.toast{position:fixed;top:16px;left:50%;transform:translateX(-50%);background:#16a34a;color:#fff;padding:12px 18px;border-radius:12px;display:none;z-index:9;font-size:13px;max-width:90%}
+small{color:#9aa3c7}h2{margin:18px 0 4px;font-size:19px}
+</style></head><body><div class="toast" id="toast"></div><div class="wrap">
+<section class="screen active" id="s-login"><div class="hero"><span class="badge">🛍️ Ecommerce Automation</span><h1 id="storeName">Your Store, on Autopilot</h1><p>Products, orders, abandoned carts aur customer chats — sab ek app mein.</p></div>
+<div class="card"><h2>Login</h2><small>Demo login pre-filled hai</small>
+<select id="role"><option>Admin</option><option>Support</option><option>Customer</option></select>
+<input value="admin@demo.store" id="email"><input type="password" value="demo1234">
+<button onclick="go('home');toast('Welcome back, '+document.getElementById('role').value+'!')">Login →</button></div></section>
+
+<section class="screen" id="s-home"><div class="hero"><span class="badge">Live Dashboard • Dummy Data</span><h1>Sales Overview</h1><p>Aaj ki performance ek nazar mein</p></div>
+<div class="kpis"><div class="kpi"><b>Rs 38,493</b><span>Revenue (demo)</span></div><div class="kpi"><b>5</b><span>Total Orders</span></div>
+<div class="kpi"><b>Rs 20,497</b><span>Recoverable Carts</span></div><div class="kpi"><b>3</b><span>Open Chats</span></div></div>
+<div class="card"><div class="row"><b>⚠️ Abandoned carts</b><span class="pill warn">2 pending</span></div><small>WhatsApp follow-up ready hai — Cart screen se bhejein.</small></div>
+<div class="card"><div class="row"><b>🚚 ORD-1001 Shipped</b><span class="pill">Lahore</span></div><small>Customer ko delivery update bhej diya gaya (demo).</small></div></section>
+
+<section class="screen" id="s-products"><h2>Products</h2><small>Prices, sizes aur availability live (dummy)</small>
+<input placeholder="🔍 Search products..." oninput="filterP(this.value)"><div id="plist"></div></section>
+
+<section class="screen" id="s-orders"><h2>Orders & Tracking</h2><small>Har order ki delivery stage</small><div id="olist"></div></section>
+
+<section class="screen" id="s-cart"><h2>Abandoned Cart Recovery</h2><small>Automatic WhatsApp follow-up</small><div id="clist"></div></section>
+
+<section class="screen" id="s-inbox"><h2>CRM Shared Inbox</h2><small>WhatsApp • Instagram • Facebook ek jagah</small><div id="ilist"></div></section>
+
+<section class="screen" id="s-settings"><h2>Settings & Branding</h2><div class="card"><small>White-label: apna store naam, logo, colours — code change nahi</small>
+<input id="brand" value="Your Store" oninput="document.getElementById('storeName').textContent=this.value+', on Autopilot'">
+<input value="Karachi, Pakistan"><input value="+92 300 0000000">
+<button onclick="toast('Branding saved (demo)')">Save Branding</button></div></section>
+</div>
+<nav id="nav"></nav>
+<script>
+const products=[['👕','Premium Cotton Kurta',3499,4999,['S','M','L'],['XL']],['👟','Running Shoes AirFlex',7999,10999,['40','41','42','43'],['44']],['🎧','Wireless Earbuds Pro',5499,7499,['Standard'],[]],['👜','Luxury Handbag Milano',12499,16999,['Standard'],[]],['⌚','Smart Watch Series 9',18999,24999,['41mm','45mm'],[]],['🧴','Organic Skincare Set',4299,5999,['Standard'],[]]];
+const orders=[['ORD-1001','Ayesha Khan',8998,'Shipped',2],['ORD-1002','Bilal Ahmed',7999,'Packed',1],['ORD-1004','Usman Tariq',5499,'Processing',0],['ORD-1003','Fatima Noor',15497,'Delivered',4]];
+const stages=['Processing','Packed','Shipped','Out','Delivered'];
+let carts=[['Hira Shah',2,12498,5],['Ali Raza',1,7999,26]];
+let chats=[['WhatsApp','Ayesha Khan','Mera order kab deliver hoga?'],['Instagram','Bilal Ahmed','Size 42 available hai?'],['Facebook','Fatima Noor','Exchange policy kya hai?']];
+const tabs=[['login','🔐 Login'],['home','🏠 Home'],['products','🛍️ Shop'],['orders','🚚 Orders'],['cart','🛒 Cart'],['inbox','💬 Inbox'],['settings','⚙️ Set']];
+document.getElementById('nav').innerHTML=tabs.map(t=>`<button data-t="${t[0]}" onclick="go('${t[0]}')">${t[1]}</button>`).join('');
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('s-'+id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.t===id));window.scrollTo(0,0)}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600)}
+function renderP(list){document.getElementById('plist').innerHTML=list.map(p=>`<div class="card prod"><div class="thumb">${p[0]}</div><div style="flex:1"><b>${p[1]}</b><br><span class="price">Rs ${p[2].toLocaleString()}</span> <span class="old">Rs ${p[3].toLocaleString()}</span> <span class="pill">-${Math.round((1-p[2]/p[3])*100)}%</span><br>${p[4].map(s=>`<span class="chip">${s} ✓</span>`).join('')}${p[5].map(s=>`<span class="chip out">${s} out</span>`).join('')}<button style="margin-top:8px;padding:9px" onclick="toast('Added to cart: ${p[1]}')">Add to Cart</button></div></div>`).join('')||'<div class="card">No products found</div>'}
+function filterP(q){renderP(products.filter(p=>p[1].toLowerCase().includes(q.toLowerCase())))}
+renderP(products);
+document.getElementById('olist').innerHTML=orders.map(o=>`<div class="card"><div class="row"><b>${o[0]}</b><span class="pill">${o[3]}</span></div><small>${o[1]} • Rs ${o[2].toLocaleString()}</small><div class="timeline">${stages.map((s,i)=>`<div class="step ${i<=o[4]?'done':''}"><div class="dot"></div>${s}</div>`).join('')}</div><button class="ghost" onclick="toast('Delivery update sent to ${o[1]} (demo)')">Send Delivery Update</button></div>`).join('');
+function renderC(){document.getElementById('clist').innerHTML=carts.map((c,i)=>`<div class="card"><div class="row"><b>${c[0]}</b><span class="pill warn">${c[3]}h ago</span></div><small>${c[1]} items • Rs ${c[2].toLocaleString()}</small><p style="font-size:13px;margin:8px 0">“Hi ${c[0]}, your cart is waiting. Complete your order today and get free delivery!”</p><button onclick="carts.splice(${i},1);renderC();toast('WhatsApp follow-up sent (demo)')">Send WhatsApp Follow-up</button></div>`).join('')||'<div class="card">🎉 Sab carts recover ho gaye!</div>'}
+renderC();
+document.getElementById('ilist').innerHTML=chats.map(c=>`<div class="card"><div class="row"><b>${c[1]}</b><span class="chip">${c[0]}</span></div><p style="font-size:14px;margin:6px 0">${c[2]}</p><div class="row"><button class="ghost" style="width:48%" onclick="toast('Assigned to Support Agent')">Assign</button><button style="width:48%" onclick="toast('Reply sent (demo)')">Reply</button></div></div>`).join('');
+go('login');
+</script></body></html>

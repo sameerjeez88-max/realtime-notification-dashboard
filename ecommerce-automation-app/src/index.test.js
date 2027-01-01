@@ -1,0 +1,13 @@
+const assert=require('assert');const a=require('./index');let n=0;const t=(name,fn)=>{fn();n++;console.log('ok',n,name);};
+t('login roles',()=>{assert.strictEqual(a.login('admin@demo.store','demo1234').role,'Admin');assert.throws(()=>a.login('admin@demo.store','wrong'));});
+t('search and category filter',()=>{assert.strictEqual(a.searchProducts('shoes').length,1);assert.strictEqual(a.searchProducts('','Electronics').length,2);});
+t('size availability',()=>{assert.strictEqual(a.checkAvailability('P2','42').available,true);assert.strictEqual(a.checkAvailability('P2','44').available,false);});
+t('discount percent',()=>{assert.strictEqual(a.discountPercent(a.products[0]),30);});
+t('cart add and total',()=>{const c=[];a.addToCart(c,'P1','M',2);assert.strictEqual(a.cartTotal(c),6998);assert.throws(()=>a.addToCart(c,'P1','XL'));});
+t('abandoned cart follow-ups',()=>{const f=a.abandonedFollowUps(4);assert.strictEqual(f.length,2);assert.ok(f[0].message.includes('free delivery'));});
+t('recover cart',()=>{a.recoverCart('CART-23');assert.strictEqual(a.dashboard().pendingCarts,2);});
+t('place and track order',()=>{const o=a.placeOrder('Test Customer',[{id:'P3',size:'Standard',qty:1,price:5499}],'Multan');assert.strictEqual(a.trackOrder(o.id).status,'Processing');});
+t('advance order and delivery update',()=>{a.advanceOrder('ORD-1004');assert.strictEqual(a.trackOrder('ORD-1004').status,'Packed');assert.ok(a.deliveryUpdate(a.orders[3]).includes('Packed'));});
+t('crm inbox assign and reply',()=>{a.assignConversation('MSG-1','Support Agent');a.replyConversation('MSG-1','Kal deliver ho jayega.');assert.strictEqual(a.inbox[0].status,'Replied');});
+t('dashboard stats',()=>{const d=a.dashboard();assert.strictEqual(d.products,6);assert.ok(d.revenue>0);assert.ok(d.recoverableValue>0);});
+console.log(`\n${n}/${n} tests pass`);
