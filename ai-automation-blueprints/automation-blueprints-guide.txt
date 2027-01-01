@@ -1,0 +1,29 @@
+Blueprint 1: Auto lead reply
+Trigger, steps, tools, setup checklist and testing.
+
+Blueprint 2: Instagram auto posting
+Trigger, steps, tools, setup checklist and testing.
+
+Blueprint 3: WhatsApp follow-up
+Trigger, steps, tools, setup checklist and testing.
+
+Blueprint 4: Invoice reminder
+Trigger, steps, tools, setup checklist and testing.
+
+Blueprint 5: Review request
+Trigger, steps, tools, setup checklist and testing.
+
+Blueprint 6: CRM lead capture
+Trigger, steps, tools, setup checklist and testing.
+
+Blueprint 7: Email newsletter
+Trigger, steps, tools, setup checklist and testing.
+
+Blueprint 8: Appointment reminder
+Trigger, steps, tools, setup checklist and testing.
+
+Blueprint 9: Abandoned cart
+Trigger, steps, tools, setup checklist and testing.
+
+Blueprint 10: Content repurposing
+Trigger, steps, tools, setup checklist and testing.

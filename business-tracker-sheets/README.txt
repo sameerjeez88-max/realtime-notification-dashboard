@@ -1,0 +1,1 @@
+Open CSV in Google Sheets or Excel, save as your copy, enter daily data.
