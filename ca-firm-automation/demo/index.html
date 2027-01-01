@@ -1,0 +1,102 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CA Firm Automation — Live Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif}
+:root{--navy:#0d2440;--navy2:#12315a;--emerald:#0e9f6e;--gold:#c9a24b;--bg:#eef2f7;--card:#fff;--mut:#64748b;--red:#dc2626;--amber:#d97706}
+body{background:linear-gradient(160deg,#0a1c33,#12315a 55%,#0e5c43);min-height:100vh;display:flex;justify-content:center;padding:18px 10px 90px}
+.phone{width:100%;max-width:430px;background:var(--bg);border-radius:34px;overflow:hidden;box-shadow:0 30px 70px rgba(0,0,0,.45);min-height:760px;position:relative}
+.hero{background:linear-gradient(135deg,var(--navy),var(--navy2) 60%,#0b6b4a);color:#fff;padding:26px 22px 54px;border-radius:0 0 30px 30px;position:relative;overflow:hidden}
+.hero:after{content:"₹";position:absolute;right:-6px;top:-28px;font-size:150px;font-weight:800;color:rgba(255,255,255,.07)}
+.hero small{letter-spacing:.18em;text-transform:uppercase;color:#9fd8c0;font-size:11px}
+.hero h1{font-size:27px;margin:6px 0 4px}.hero p{color:#cbd5e1;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:-38px 16px 14px;position:relative;z-index:2}
+.kpi{background:var(--card);border-radius:18px;padding:14px 10px;text-align:center;box-shadow:0 10px 24px rgba(13,36,64,.12)}
+.kpi b{font-size:20px;color:var(--navy);display:block}.kpi span{font-size:11px;color:var(--mut)}
+main{padding:2px 16px 20px}.screen{display:none;animation:fade .35s}@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.screen.on{display:block}h2{font-size:18px;color:var(--navy);margin:12px 0 10px}
+.card{background:var(--card);border-radius:18px;padding:15px;margin-bottom:11px;box-shadow:0 6px 18px rgba(13,36,64,.07)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.mut{color:var(--mut);font-size:12px}
+.pill{font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;background:#e0f2fe;color:#0369a1;white-space:nowrap}
+.pill.urgent{background:#fee2e2;color:var(--red)}.pill.soon{background:#fef3c7;color:var(--amber)}.pill.ok{background:#d1fae5;color:#047857}.pill.gold{background:#fef3c7;color:#92400e}
+.btn{background:var(--emerald);color:#fff;border:0;border-radius:12px;padding:10px 14px;font-weight:700;cursor:pointer}
+.btn.ghost{background:#e2e8f0;color:var(--navy)}.btn.navy{background:var(--navy)}
+input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:12px;margin:6px 0 10px;background:#fff}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.chip{border:1px solid #cbd5e1;background:#fff;padding:7px 13px;border-radius:99px;cursor:pointer;font-weight:600;font-size:13px}
+.chip.on{background:var(--navy);color:#fff}
+.bar{height:8px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin-top:8px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--emerald),var(--gold));transition:width .5s}
+.chat{display:flex;flex-direction:column;gap:8px}.bub{max-width:82%;padding:10px 13px;border-radius:16px;font-size:13px;line-height:1.45}
+.bub.client{background:#fff;align-self:flex-start;border-bottom-left-radius:4px}.bub.firm{background:var(--navy);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+nav{position:absolute;bottom:0;left:0;right:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);display:flex;justify-content:space-around;padding:10px 4px 14px;border-top:1px solid #e2e8f0}
+nav button{background:none;border:0;font-size:11px;color:var(--mut);cursor:pointer;font-weight:600}nav button.on{color:var(--emerald)}
+nav b{display:block;font-size:19px}
+.toast{position:fixed;bottom:96px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:11px 18px;border-radius:99px;font-size:13px;display:none;z-index:9;box-shadow:0 12px 30px rgba(0,0,0,.3)}
+.login{padding:8px 4px}.sw{display:flex;gap:10px;margin:10px 0}.sw i{width:38px;height:38px;border-radius:50%;cursor:pointer;border:3px solid #fff;box-shadow:0 4px 10px rgba(0,0,0,.2)}
+</style></head><body><div class="phone">
+<div class="hero"><small id="firmTag">Chartered Accountants</small><h1 id="firmName">Sharma &amp; Associates</h1><p>ITR · GST · TDS compliance, clients, documents &amp; billing — ek hi app mein.</p></div>
+<div class="kpis"><div class="kpi"><b id="kUrgent">–</b><span>Urgent filings</span></div><div class="kpi"><b id="kPipe">–</b><span>Lead pipeline</span></div><div class="kpi"><b id="kOut">–</b><span>Outstanding</span></div></div>
+<main>
+<section class="screen on" id="s-home">
+ <div class="card login" id="loginCard"><h2>🔐 Firm Login</h2><label class="mut">Email</label><input id="email" value="partner@example.com"><label class="mut">Password</label><input id="pass" type="password" value="demo123">
+ <select id="role"><option>Partner</option><option>Article Assistant</option><option>Client</option></select>
+ <button class="btn navy" style="width:100%" onclick="doLogin()">Login to Dashboard</button><p class="mut" id="loginMsg" style="margin-top:8px">Demo login pre-filled hai.</p></div>
+ <h2>⏰ Due This Week</h2><div id="dueList"></div>
+ <h2>📣 WhatsApp Reminders</h2><div id="remList"></div>
+</section>
+<section class="screen" id="s-comp"><h2>🧾 Compliance Calendar</h2>
+ <div class="chips" id="kindChips"></div><div id="compList"></div></section>
+<section class="screen" id="s-leads"><h2>🎯 Lead Pipeline</h2><div id="leadList"></div>
+ <div class="card"><b>Add New Lead</b><input id="leadName" placeholder="Name — e.g. Sneha Kulkarni, Salon Owner"><input id="leadSvc" placeholder="Service — e.g. GST Returns"><input id="leadVal" type="number" placeholder="Value ₹"><button class="btn" onclick="addLead()">+ Add Lead</button></div></section>
+<section class="screen" id="s-chats"><h2>💬 Client Chats</h2><div class="chips" id="chatChips"></div>
+ <div class="chat" id="chatBox"></div>
+ <div class="row" style="margin-top:12px"><input id="chatIn" placeholder="Message likhein…" style="margin:0"><button class="btn" onclick="sendChat()">Send</button></div></section>
+<section class="screen" id="s-more"><h2>📂 Documents</h2><div id="docList"></div>
+ <h2>🧾 Invoices</h2><div id="invList"></div>
+ <div class="card"><b>New Invoice</b><select id="invClient"></select><input id="invAmt" type="number" placeholder="Amount ₹ (GST 18% auto)"><button class="btn" onclick="addInvoice()">Create Invoice</button></div>
+ <h2>🎨 White-Label Branding</h2><div class="card"><label class="mut">Firm name</label><input id="brandName" value="Sharma & Associates" oninput="brand()">
+ <label class="mut">Brand colour</label><div class="sw"><i style="background:#0d2440" onclick="setColor('#0d2440')"></i><i style="background:#0b6b4a" onclick="setColor('#0b6b4a')"></i><i style="background:#5b21b6" onclick="setColor('#5b21b6')"></i><i style="background:#7c2d12" onclick="setColor('#7c2d12')"></i></div>
+ <p class="mut">Client apna logo, naam, address aur colour settings se badal sakta hai — code change nahi.</p></div></section>
+</main>
+<nav id="nav"></nav></div><div class="toast" id="toast"></div>
+<script>
+const clients=[{id:1,name:'Mehta Textiles Pvt Ltd'},{id:2,name:'Rohan Mehta'},{id:3,name:'GreenLeaf Foods LLP'}];
+let comp=[{id:1,c:1,kind:'GST',form:'GSTR-3B',period:'Dec 2026',due:3,status:'Documents Pending'},{id:2,c:1,kind:'TDS',form:'TDS Payment (Challan 281)',period:'Dec 2026',due:2,status:'Ready to File'},{id:3,c:3,kind:'GST',form:'GSTR-1',period:'Dec 2026',due:6,status:'In Progress'},{id:4,c:2,kind:'ITR',form:'ITR-2',period:'AY 2026-27',due:21,status:'Documents Pending'},{id:5,c:3,kind:'TDS',form:'Form 26Q',period:'Q3 FY 2026-27',due:26,status:'Not Started'},{id:6,c:1,kind:'ITR',form:'ITR-6 + Tax Audit 3CD',period:'AY 2026-27',due:45,status:'In Progress'}];
+let leads=[{id:1,name:'Kavita Rao — Boutique Owner',service:'GST Registration + Returns',value:18000,stage:'New',source:'WhatsApp'},{id:2,name:'Dev Patel — Freelancer',service:'ITR Filing',value:5000,stage:'Contacted',source:'Instagram'},{id:3,name:'Sunrise Logistics',service:'Monthly Bookkeeping + TDS',value:60000,stage:'Proposal Sent',source:'Referral'},{id:4,name:'Anita Desai — Doctor',service:'ITR + Capital Gains',value:12000,stage:'Won',source:'Google'}];
+let docs=[{id:1,c:1,name:'Dec sales register.xlsx',kind:'GST',status:'Received'},{id:2,c:1,name:'Purchase invoices (Dec).pdf',kind:'GST',status:'Missing'},{id:3,c:2,name:'Form 16 FY 2025-26.pdf',kind:'ITR',status:'Received'},{id:4,c:2,name:'Capital gains statement.pdf',kind:'ITR',status:'Missing'},{id:5,c:3,name:'Bank statement Dec.pdf',kind:'Bookkeeping',status:'Verified'}];
+let invs=[{id:1,c:1,number:'INV-2026-041',amount:25000,status:'Paid'},{id:2,c:3,number:'INV-2026-042',amount:15000,status:'Sent'},{id:3,c:2,number:'INV-2026-043',amount:5000,status:'Overdue'}];
+let chats=[{c:1,from:'client',text:'December sales data bhej diya hai, purchase invoices kal mil jayengi.'},{c:1,from:'firm',text:'Received. GSTR-3B due in 3 days — purchase invoices milte hi file kar denge.'},{c:2,from:'firm',text:'ITR ke liye capital gains statement pending hai, please upload kar dijiye.'},{c:3,from:'client',text:'GSTR-1 data ready hai, check kar lijiye.'}];
+let kind='All',chatClient=1;const stages=['New','Contacted','Proposal Sent','Won'];
+const $=id=>document.getElementById(id),inr=n=>'₹'+n.toLocaleString('en-IN'),cname=id=>clients.find(c=>c.id===id).name;
+function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';setTimeout(()=>t.style.display='none',2600);}
+function urg(d){return d<=3?['Urgent','urgent']:d<=7?['Due Soon','soon']:['Upcoming',''];}
+function compCard(x){const[u,cls]=urg(x.due);return `<div class="card"><div class="row"><b>${x.form}</b><span class="pill ${x.status==='Filed'?'ok':cls}">${x.status==='Filed'?'Filed ✓':u+' · '+x.due+'d'}</span></div><p class="mut">${cname(x.c)} · ${x.period} · ${x.kind}</p><div class="row" style="margin-top:9px"><span class="mut">${x.status}${x.arn?' · '+x.arn:''}</span>${x.status!=='Filed'?`<button class="btn" onclick="fileIt(${x.id})">Mark Filed</button>`:''}</div></div>`;}
+function render(){
+ const due=comp.filter(x=>x.due<=7&&x.status!=='Filed').sort((a,b)=>a.due-b.due);
+ $('dueList').innerHTML=due.map(compCard).join('')||'<div class="card">Sab filings up to date hain 🎉</div>';
+ $('remList').innerHTML=due.map(x=>`<div class="card"><div class="row"><b>${cname(x.c)}</b><span class="pill ok">WhatsApp</span></div><p class="mut">Reminder: ${x.form} (${x.period}) due in ${x.due} day(s). Status: ${x.status}.</p></div>`).join('');
+ $('kUrgent').textContent=comp.filter(x=>x.due<=3&&x.status!=='Filed').length;
+ $('kPipe').textContent=inr(leads.filter(l=>l.stage!=='Lost').reduce((s,l)=>s+l.value,0));
+ $('kOut').textContent=inr(invs.filter(i=>i.status!=='Paid').reduce((s,i)=>s+i.amount*1.18,0));
+ $('kindChips').innerHTML=['All','ITR','GST','TDS'].map(k=>`<button class="chip ${kind===k?'on':''}" onclick="kind='${k}';render()">${k}</button>`).join('');
+ $('compList').innerHTML=comp.filter(x=>kind==='All'||x.kind===kind).sort((a,b)=>a.due-b.due).map(compCard).join('');
+ $('leadList').innerHTML=leads.map(l=>`<div class="card"><div class="row"><b>${l.name}</b><span class="pill gold">${inr(l.value)}</span></div><p class="mut">${l.service} · via ${l.source}</p><div class="bar"><i style="width:${(stages.indexOf(l.stage)+1)/4*100}%"></i></div><div class="row" style="margin-top:9px"><span class="pill">${l.stage}</span>${l.stage!=='Won'?`<button class="btn ghost" onclick="moveLead(${l.id})">Move → ${stages[stages.indexOf(l.stage)+1]}</button>`:'<span class="pill ok">Client ban gaya 🎉</span>'}</div></div>`).join('');
+ $('chatChips').innerHTML=clients.map(c=>`<button class="chip ${chatClient===c.id?'on':''}" onclick="chatClient=${c.id};render()">${c.name.split(' ')[0]}</button>`).join('');
+ $('chatBox').innerHTML=chats.filter(m=>m.c===chatClient).map(m=>`<div class="bub ${m.from}">${m.text}</div>`).join('')||'<p class="mut">Koi message nahi.</p>';
+ $('docList').innerHTML=docs.map(d=>`<div class="card"><div class="row"><b>${d.name}</b><span class="pill ${d.status==='Missing'?'urgent':d.status==='Verified'?'ok':''}">${d.status}</span></div><p class="mut">${cname(d.c)} · ${d.kind}</p>${d.status==='Missing'?`<button class="btn ghost" style="margin-top:8px" onclick="uploadDoc(${d.id})">📤 Upload (demo)</button>`:''}</div>`).join('');
+ $('invList').innerHTML=invs.map(i=>`<div class="card"><div class="row"><b>${i.number}</b><span class="pill ${i.status==='Paid'?'ok':i.status==='Overdue'?'urgent':'soon'}">${i.status}</span></div><p class="mut">${cname(i.c)} · ${inr(i.amount)} + GST ${inr(i.amount*.18)} = <b>${inr(i.amount*1.18)}</b></p>${i.status!=='Paid'?`<button class="btn" style="margin-top:8px" onclick="payInv(${i.id})">Mark Paid</button>`:''}</div>`).join('');
+ $('invClient').innerHTML=clients.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+}
+function doLogin(){if($('pass').value!=='demo123'){$('loginMsg').textContent='❌ Wrong password (demo: demo123)';return;}$('loginMsg').innerHTML='✅ Welcome, <b>'+$('role').value+'</b> — dashboard live hai.';toast('Login successful ✓');}
+function fileIt(id){const x=comp.find(c=>c.id===id);x.status='Filed';x.arn='ARN'+(100000+id);toast(x.form+' filed ✓ '+x.arn);render();}
+function moveLead(id){const l=leads.find(x=>x.id===id);l.stage=stages[stages.indexOf(l.stage)+1];toast(l.name.split('—')[0]+' → '+l.stage);render();}
+function addLead(){const n=$('leadName').value.trim();if(!n)return toast('Lead ka naam likhein');if(leads.some(l=>l.name.toLowerCase()===n.toLowerCase()))return toast('Duplicate lead hai');leads.push({id:leads.length+1,name:n,service:$('leadSvc').value||'Consultation',value:+$('leadVal').value||0,stage:'New',source:'App'});toast('Lead add ho gaya ✓');render();}
+function sendChat(){const v=$('chatIn').value.trim();if(!v)return;chats.push({c:chatClient,from:'firm',text:v});$('chatIn').value='';render();}
+function uploadDoc(id){docs.find(d=>d.id===id).status='Received';toast('Document received ✓');render();}
+function addInvoice(){const amt=+$('invAmt').value;if(!amt)return toast('Amount likhein');invs.push({id:invs.length+1,c:+$('invClient').value,number:'INV-2026-0'+(43+invs.length),amount:amt,status:'Sent'});toast('Invoice ban gaya, GST 18% add ✓');render();}
+function payInv(id){invs.find(i=>i.id===id).status='Paid';toast('Payment received ✓');render();}
+function brand(){$('firmName').textContent=$('brandName').value||'Your CA Firm';}
+function setColor(c){document.documentElement.style.setProperty('--navy',c);toast('Brand colour update ✓');}
+const tabs=[['home','🏠','Home'],['comp','🧾','Compliance'],['leads','🎯','Leads'],['chats','💬','Chats'],['more','📂','More']];
+$('nav').innerHTML=tabs.map((t,i)=>`<button class="${i===0?'on':''}" onclick="go('${t[0]}',this)"><b>${t[1]}</b>${t[2]}</button>`).join('');
+function go(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));$('s-'+id).classList.add('on');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');window.scrollTo(0,0);}
+render();
+</script></body></html>

@@ -1,0 +1,12 @@
+{
+ "businessName": "Your CA Firm",
+ "logo": "assets/logo.png",
+ "address": "Your office address, City",
+ "phone": "+91 90000 00000",
+ "whatsapp": "+91 90000 00000",
+ "email": "office@yourfirm.example",
+ "currency": "INR",
+ "primaryColor": "#0d2440",
+ "secondaryColor": "#0e9f6e",
+ "gstRatePercent": 18
+}

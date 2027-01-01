@@ -1,0 +1,1 @@
+{"name": "ca-firm-automation", "version": "1.0.0", "description": "CA firm automation app with ITR/GST/TDS compliance, chats, documents, lead pipeline and invoices", "scripts": {"test": "node src/index.test.js"}}

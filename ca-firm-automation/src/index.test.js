@@ -1,0 +1,16 @@
+const assert=require('assert');const a=require('./index');let n=0;const t=(name,fn)=>{fn();n++;console.log('ok',n,name);};
+t('login partner',()=>assert(a.login('partner@example.com','demo123').ok));
+t('login rejects wrong password',()=>assert(!a.login('partner@example.com','wrong').ok));
+t('urgency bands',()=>{assert.strictEqual(a.urgency(-1),'Overdue');assert.strictEqual(a.urgency(2),'Urgent');assert.strictEqual(a.urgency(5),'Due Soon');assert.strictEqual(a.urgency(30),'Upcoming');});
+t('compliance sorted by due date',()=>{const l=a.complianceList();assert(l[0].dueInDays<=l[1].dueInDays);});
+t('GST filter',()=>assert(a.complianceList('GST').every(c=>c.kind==='GST')));
+t('reminders within 7 days',()=>assert(a.reminders().length>=3&&a.reminders()[0].message.includes('Reminder')));
+t('mark filed gives ARN + duplicate blocked',()=>{assert(a.markFiled(2).ok);assert(!a.markFiled(2).ok);});
+t('lead pipeline move + invalid stage',()=>{assert(a.moveLead(1,'Contacted').ok);assert(!a.moveLead(1,'Nope').ok);});
+t('add lead + duplicate blocked',()=>{assert(a.addLead('New Client','ITR',4000).ok);assert(!a.addLead('New Client','ITR',4000).ok);});
+t('missing documents',()=>assert.strictEqual(a.missingDocuments().length,2));
+t('upload document',()=>assert(a.uploadDocument(1,'Purchase invoices.pdf','GST').ok));
+t('invoice GST maths + pay + duplicate pay blocked',()=>{const r=a.createInvoice(1,10000);assert.strictEqual(r.total,11800);assert(a.payInvoice(r.invoice.id).ok);assert(!a.payInvoice(r.invoice.id).ok);});
+t('chat send + empty blocked',()=>{assert(a.sendChat(1,'Documents received, thank you.').ok);assert(!a.sendChat(1,'  ').ok);});
+t('dashboard totals',()=>{const d=a.dashboard();assert.strictEqual(d.clients,3);assert(d.pipeline>0);assert(d.outstanding>0);});
+console.log(`\n${n}/${n} tests pass`);
