@@ -1,0 +1,65 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Citizen Services — Government Schemes, Complaints & Alerts</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Arial;background:#eef6f1;color:#123}
+.wrap{max-width:430px;margin:auto;padding:16px 14px 92px}
+.hero{background:linear-gradient(135deg,#064e2e,#0b7a45 60%,#d99a16);color:#fff;border-radius:26px;padding:22px;box-shadow:0 18px 40px #064e2e33;animation:rise .6s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
+h1{margin:4px 0;font-size:27px}.sub{opacity:.92;font-size:14px}
+.card{background:#fff;border-radius:20px;padding:16px;margin:14px 0;box-shadow:0 8px 24px #0001;animation:rise .5s}
+.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}.kpi{background:#fff;border-radius:16px;padding:12px;text-align:center}.kpi b{font-size:22px;color:#0b7a45}
+input,select,textarea{width:100%;padding:12px;border:1px solid #cfe3d6;border-radius:12px;margin:6px 0}
+button{background:#0b7a45;color:#fff;border:0;padding:12px 16px;border-radius:12px;font-weight:700;width:100%;cursor:pointer}
+button.alt{background:#f59e0b;color:#231600}.tag{display:inline-block;background:#e6f4ec;color:#0b7a45;padding:3px 9px;border-radius:99px;font-size:12px;font-weight:700}
+.alert{border-left:6px solid #dc2626}.ok{color:#0b7a45;font-weight:700}.bad{color:#dc2626;font-weight:700}
+.screen{display:none}.screen.on{display:block}
+nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(402px,calc(100vw - 24px));background:#062e1d;color:#fff;border-radius:20px;display:flex;justify-content:space-around;padding:10px}
+nav button{background:none;width:auto;padding:6px;font-size:12px}nav button.on{color:#fbbf24}
+.scheme{border:1px solid #e2efe7;border-radius:16px;padding:12px;margin:10px 0}
+</style></head><body><div class="wrap">
+<div class="hero"><div class="tag">Demo data</div><h1 id="brand">Citizen Services</h1><div class="sub">Government schemes, eligibility, applications, complaints & emergency alerts — sab ek jagah.</div></div>
+
+<section id="login" class="screen on"><div class="card"><h2>Login</h2>
+<label>Citizen ID</label><input id="uid" value="CIT-1001"><label>Role</label><select id="role"><option>citizen</option><option>officer</option></select>
+<button onclick="doLogin()">Login karein</button><p id="loginMsg"></p></div></section>
+
+<section id="home" class="screen">
+<div class="card alert"><b>🚨 Emergency Alert</b><p>Flood alert — low lying areas, Faisalabad. Avoid underpasses. Helpline 1122 (demo)</p></div>
+<div class="kpis"><div class="kpi"><b>5</b><br>Schemes</div><div class="kpi"><b id="appCount">0</b><br>Applications</div><div class="kpi"><b id="cmpCount">0</b><br>Complaints</div></div>
+<div class="card"><h2>Eligibility Check</h2><label>Monthly income (Rs)</label><input id="income" type="number" value="45000"><label>Age</label><input id="age" type="number" value="28">
+<button onclick="checkAll()">Meri eligible schemes dekhein</button><div id="elig"></div></div></section>
+
+<section id="schemes" class="screen"><div class="card"><h2>Government Schemes</h2><input placeholder="Search scheme..." oninput="renderSchemes(this.value)"><div id="schemeList"></div></div></section>
+
+<section id="complaints" class="screen"><div class="card"><h2>Complaint File Karein</h2>
+<select id="cat"><option>Water</option><option>Electricity</option><option>Roads</option><option>Cleanliness</option><option>Other</option></select>
+<textarea id="desc" placeholder="Masla likhein (demo)">Street light kharab hai</textarea>
+<button onclick="fileComplaint()">Submit complaint</button><p id="cmpMsg"></p>
+<h3>Reference se track karein</h3><input id="trackRef" placeholder="CMP-2027-5001"><button class="alt" onclick="track()">Status dekhein</button><p id="trackMsg"></p></div></section>
+
+<section id="alerts" class="screen"><div class="card"><h2>Alerts</h2>
+<div class="scheme alert"><b>Flood alert</b><p>Faisalabad — helpline 1122 (demo)</p></div>
+<div class="scheme"><b>Heavy rain expected</b><p>Punjab — travel carefully (demo)</p></div>
+<div class="scheme"><b>Office hours</b><p>Citizen centres Mon–Sat 9am–5pm (demo)</p></div></div>
+<div class="card"><h2>Settings / Branding</h2><label>Office name</label><input id="office" value="Citizen Services" oninput="document.getElementById('brand').textContent=this.value">
+<label>Brand colour</label><input type="color" value="#0b7a45" onchange="document.querySelectorAll('button').forEach(b=>b.style.background=this.value)"></div></section>
+</div>
+<nav><button onclick="show('login',this)">Login</button><button onclick="show('home',this)">Home</button><button onclick="show('schemes',this)">Schemes</button><button onclick="show('complaints',this)">Complaints</button><button onclick="show('alerts',this)">Alerts</button></nav>
+<script>
+const schemes=[
+{name:"Ehsaas Kafalat Support",cat:"Social Welfare",benefit:"Rs 13,500 quarterly (demo)",max:60000,min:18,docs:"CNIC, Income certificate, Bank account"},
+{name:"Youth Laptop Scheme",cat:"Education",benefit:"Free laptop (demo)",max:150000,min:16,docs:"CNIC/B-Form, Student card, Transcript"},
+{name:"Sehat Card Plus",cat:"Health",benefit:"Hospital cover (demo)",max:100000,min:0,docs:"CNIC, Family registration"},
+{name:"Kisan Card Subsidy",cat:"Agriculture",benefit:"Fertiliser subsidy (demo)",max:200000,min:18,docs:"CNIC, Land record, Bank account"},
+{name:"PM Youth Business Loan",cat:"Business",benefit:"Loan up to Rs 5 lakh (demo)",max:300000,min:21,docs:"CNIC, Business plan, Bank statement"}];
+let apps=0,cmps={},cmpN=5000;
+function show(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on')}
+function doLogin(){document.getElementById('loginMsg').innerHTML='<span class="ok">Welcome, Demo Citizen ✓</span>';show('home',document.querySelectorAll('nav button')[1])}
+function eligible(s){return +income.value<=s.max&&+age.value>=s.min}
+function checkAll(){elig.innerHTML=schemes.map(s=>`<div class="scheme"><b>${s.name}</b><br>${eligible(s)?'<span class="ok">Eligible ✓</span>':'<span class="bad">Not eligible</span>'}<br><small>Documents: ${s.docs}</small></div>`).join('')}
+function renderSchemes(q=''){schemeList.innerHTML=schemes.filter(s=>s.name.toLowerCase().includes(q.toLowerCase())).map((s,i)=>`<div class="scheme"><span class="tag">${s.cat}</span><h3>${s.name}</h3><p>${s.benefit}</p><small>Documents: ${s.docs}</small><br><br><button onclick="applyNow('${s.name}')">Apply karein</button></div>`).join('')}
+function applyNow(name){apps++;appCount.textContent=apps;alert('Application submitted (demo)\n'+name+'\nReference: APP-2027-'+(1000+apps)+'\nStatus: Submitted')}
+function fileComplaint(){cmpN++;const ref='CMP-2027-'+cmpN;cmps[ref]={cat:cat.value,status:'Received'};cmpCount.textContent=Object.keys(cmps).length;cmpMsg.innerHTML='<span class="ok">Complaint received ✓ Reference: '+ref+'</span>';trackRef.value=ref}
+function track(){const c=cmps[trackRef.value.trim()];trackMsg.innerHTML=c?'<span class="ok">'+c.cat+' — Status: '+c.status+' (demo)</span>':'<span class="bad">Reference nahi mila</span>'}
+renderSchemes();
+</script></body></html>

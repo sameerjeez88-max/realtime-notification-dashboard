@@ -1,0 +1,8 @@
+{
+  "name": "government-citizen-services-automation",
+  "version": "1.0.0",
+  "description": "Government citizen services automation with schemes, eligibility, applications, complaints and emergency alerts",
+  "scripts": {
+    "test": "node src/index.test.js"
+  }
+}

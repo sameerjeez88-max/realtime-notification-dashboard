@@ -1,0 +1,11 @@
+{
+  "branding": {
+    "name": "Your Citizen Services",
+    "logo": "logo.png",
+    "address": "Your office address",
+    "phone": "+92 300 0000000",
+    "primaryColor": "#0b5d3b",
+    "secondaryColor": "#f59e0b"
+  },
+  "helpline": "1122"
+}
