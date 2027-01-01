@@ -1,0 +1,140 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Salon Automation App — Live Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+:root{--plum:#9d2c5a;--deep:#4a1030;--gold:#c9a227;--blush:#fdf2f6;--ink:#2b1220}
+body{background:linear-gradient(160deg,#fdf2f6,#f7e3ee 55%,#efe0f2);color:var(--ink);min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:16px 14px 96px}
+.hero{background:linear-gradient(135deg,var(--deep),var(--plum) 60%,#c94f82);color:#fff;border-radius:26px;padding:24px 20px;box-shadow:0 18px 40px rgba(74,16,48,.35);position:relative;overflow:hidden}
+.hero:after{content:"✂";position:absolute;right:14px;top:6px;font-size:74px;opacity:.16;transform:rotate(-18deg)}
+.hero h1{font-size:27px;letter-spacing:.2px}.hero p{opacity:.88;font-size:13.5px;margin-top:6px;line-height:1.5}
+.badge{display:inline-block;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35);padding:4px 10px;border-radius:999px;font-size:11px;margin-bottom:10px}
+.card{background:#fff;border-radius:20px;padding:16px;margin-top:14px;box-shadow:0 8px 24px rgba(74,16,48,.08)}
+.card h2{font-size:16px;margin-bottom:10px;color:var(--deep)}
+label{font-size:12px;color:#8a5a72;display:block;margin:10px 0 4px}
+input,select,textarea{width:100%;padding:12px;border:1.5px solid #f0d4e2;border-radius:12px;font-size:14px;background:#fffafc}
+button{border:0;cursor:pointer;font-weight:700}
+.btn{width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,var(--plum),#c94f82);color:#fff;font-size:15px;margin-top:14px;box-shadow:0 10px 22px rgba(157,44,90,.35)}
+.btn:active{transform:scale(.98)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{white-space:nowrap;padding:8px 14px;border-radius:999px;background:#fbe7f1;color:var(--plum);font-size:13px}
+.chip.on{background:var(--plum);color:#fff}
+.svc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #f7e3ee}
+.svc:last-child{border:0}.svc b{font-size:14.5px}.svc small{color:#9a6b82;display:block;margin-top:2px}
+.price{color:var(--plum);font-weight:800;white-space:nowrap}
+.book{padding:8px 14px;border-radius:999px;background:var(--gold);color:#3a2a00;font-size:13px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--blush);border-radius:16px;padding:14px}.kpi b{font-size:21px;color:var(--plum);display:block}.kpi span{font-size:11.5px;color:#8a5a72}
+.stylist{display:flex;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid #f7e3ee}.stylist:last-child{border:0}
+.av{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--plum),var(--gold));color:#fff;display:grid;place-items:center;font-weight:800;flex:none}
+.pill{font-size:10.5px;padding:3px 9px;border-radius:999px;background:#e9f7ee;color:#1c7a3d;font-weight:700}
+.pill.in{background:#fff3d6;color:#8a6500}.pill.done{background:#ece7fb;color:#5b3ea8}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #f7e3ee;font-size:13.5px}.row:last-child{border:0}
+.small{padding:7px 12px;border-radius:999px;background:#fbe7f1;color:var(--plum);font-size:12px}
+.msg{background:#e9fbeF;border:1px solid #bfe8cc;border-radius:14px;padding:12px;font-size:13px;line-height:1.55;margin-top:10px;white-space:pre-wrap}
+.stars{font-size:30px;letter-spacing:6px;color:#e5cdd9;cursor:pointer}.stars .on{color:var(--gold)}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:var(--deep);color:#fff;padding:12px 18px;border-radius:999px;font-size:13.5px;opacity:0;transition:.3s;max-width:92vw;text-align:center;z-index:9}
+.toast.show{opacity:1;transform:translateX(-50%)}
+nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(452px,calc(100vw - 24px));background:#fff;border-radius:999px;box-shadow:0 14px 34px rgba(74,16,48,.22);display:flex;padding:6px;z-index:8}
+nav button{flex:1;padding:10px 2px;border-radius:999px;background:transparent;font-size:12px;color:#8a5a72}
+nav button.on{background:var(--plum);color:#fff}
+.screen{display:none}.screen.on{display:block;animation:fade .35s}@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.swatches{display:flex;gap:10px;margin-top:8px}.sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+</style></head><body><div class="wrap">
+<div class="hero"><span class="badge">✨ Premium Salon Automation</span><h1 id="salonName">Glow Studio Salon</h1>
+<p>Online booking, smart stylist assignment, WhatsApp confirmation & reminders, check-in and feedback — all in one app.</p></div>
+
+<section class="screen on" id="s-home">
+ <div class="card"><h2>🔐 Login</h2>
+  <label>Email</label><input id="email" value="admin@example.com">
+  <label>Password</label><input id="pass" type="password" value="demo1234">
+  <label>Role</label><select id="role"><option>Admin</option><option>Manager</option><option>Customer</option></select>
+  <button class="btn" onclick="login()">Login to Dashboard</button><div id="loginMsg"></div></div>
+ <div class="card"><h2>📊 Today at the Salon</h2><div class="kpis" id="kpis"></div></div>
+ <div class="card"><h2>💇‍♀️ Our Stylists</h2><div id="stylists"></div></div>
+</section>
+
+<section class="screen" id="s-book">
+ <div class="card"><h2>💅 Services</h2>
+  <input id="q" placeholder="Search services…" oninput="renderServices()">
+  <div class="chips" id="cats" style="margin-top:10px"></div><div id="services"></div></div>
+ <div class="card" id="bookCard"><h2>📅 Online Booking</h2>
+  <label>Service</label><select id="bService" onchange="renderStylistOptions()"></select>
+  <label>Stylist</label><select id="bStylist"></select>
+  <label>Your name</label><input id="bName" value="Amina Saleem">
+  <label>WhatsApp number</label><input id="bPhone" value="0300-1234567">
+  <label>Date</label><input id="bDate" type="date" value="2027-01-04">
+  <label>Time</label><select id="bTime"><option>10:00</option><option selected>11:00</option><option>12:30</option><option>14:00</option><option>16:00</option><option>18:00</option></select>
+  <button class="btn" onclick="book()">Confirm Booking</button><div id="confirmBox"></div></div>
+</section>
+
+<section class="screen" id="s-desk">
+ <div class="card"><h2>🛎️ Front Desk — Bookings</h2><div id="bookings"></div></div>
+ <div class="card"><h2>🔔 WhatsApp Reminders</h2><div id="reminders"></div></div>
+ <div class="card"><h2>⭐ Customer Feedback</h2>
+  <label>Completed booking</label><select id="fBooking"></select>
+  <div class="stars" id="stars"></div>
+  <label>Comment</label><textarea id="fComment" rows="2">Wonderful service, will visit again!</textarea>
+  <button class="btn" onclick="feedback()">Submit Feedback</button><div id="fbList"></div></div>
+</section>
+
+<section class="screen" id="s-set">
+ <div class="card"><h2>🎨 White-Label Branding</h2>
+  <label>Salon name (client's own)</label><input id="brandName" value="Glow Studio Salon" oninput="document.getElementById('salonName').textContent=this.value">
+  <label>Brand colour</label><div class="swatches">
+   <button class="sw" style="background:#9d2c5a" onclick="setColor('#9d2c5a','#4a1030')"></button>
+   <button class="sw" style="background:#6d28a8" onclick="setColor('#6d28a8','#2e1060')"></button>
+   <button class="sw" style="background:#0f766e" onclick="setColor('#0f766e','#063f3a')"></button>
+   <button class="sw" style="background:#b45309" onclick="setColor('#b45309','#5a2a00')"></button></div>
+  <p style="font-size:12.5px;color:#8a5a72;margin-top:12px;line-height:1.6">Client apna logo, naam, address aur colours settings se laga sakta hai — code change nahi karna padta. Database setup guide repo mein hai.</p></div>
+</section>
+</div>
+<nav>
+ <button class="on" onclick="go('home',this)">🏠 Home</button>
+ <button onclick="go('book',this)">📅 Book</button>
+ <button onclick="go('desk',this)">🛎️ Desk</button>
+ <button onclick="go('set',this)">🎨 Brand</button>
+</nav><div class="toast" id="toast"></div>
+<script>
+const services=[{id:"haircut",name:"Signature Haircut",cat:"Hair",price:2500,dur:45,skill:"hair"},{id:"balayage",name:"Balayage Colour",cat:"Hair",price:12000,dur:150,skill:"colour"},{id:"facial",name:"HydraGlow Facial",cat:"Skin",price:6000,dur:60,skill:"skin"},{id:"manicure",name:"Luxury Manicure",cat:"Nails",price:3000,dur:50,skill:"nails"},{id:"pedicure",name:"Spa Pedicure",cat:"Nails",price:3500,dur:60,skill:"nails"},{id:"bridal",name:"Bridal Makeup Trial",cat:"Makeup",price:15000,dur:120,skill:"makeup"},{id:"threading",name:"Brow Threading & Shape",cat:"Skin",price:800,dur:20,skill:"skin"},{id:"keratin",name:"Keratin Treatment",cat:"Hair",price:18000,dur:180,skill:"hair"}];
+const stylists=[{id:"ayesha",name:"Ayesha Khan",title:"Senior Hair Stylist",skills:["hair","colour"],rating:4.9},{id:"mariam",name:"Mariam Noor",title:"Skin Specialist",skills:["skin"],rating:4.8},{id:"sana",name:"Sana Tariq",title:"Nail Artist",skills:["nails"],rating:4.9},{id:"zainab",name:"Zainab Ali",title:"Makeup Artist",skills:["makeup","skin"],rating:5.0}];
+let bookings=[{id:"SAL-2027-1001",customer:"Fatima Raza",serviceId:"haircut",stylistId:"ayesha",date:"2027-01-03",time:"11:00",status:"confirmed",price:2500},{id:"SAL-2027-1002",customer:"Hira Shah",serviceId:"facial",stylistId:"mariam",date:"2027-01-03",time:"12:30",status:"checked-in",price:6000},{id:"SAL-2027-1003",customer:"Noor Fatima",serviceId:"manicure",stylistId:"sana",date:"2027-01-03",time:"14:00",status:"confirmed",price:3000}];
+let feedbacks=[{customer:"Alina Khan",rating:5,comment:"Best balayage in town!"}],seq=1004,cat="",rating=5;
+const $=id=>document.getElementById(id),svc=id=>services.find(s=>s.id===id),sty=id=>stylists.find(s=>s.id===id);
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600);}
+function go(s,btn){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("on"));$("s-"+s).classList.add("on");document.querySelectorAll("nav button").forEach(b=>b.classList.remove("on"));btn.classList.add("on");window.scrollTo({top:0,behavior:"smooth"});}
+function login(){$("loginMsg").innerHTML=`<div class="msg">✅ Welcome! Logged in as <b>${$("role").value}</b> (${$("email").value})</div>`;toast("Login successful");}
+function renderKpis(){const act=bookings.filter(b=>b.status!=="cancelled");
+ $("kpis").innerHTML=[["Services",services.length],["Stylists",stylists.length],["Bookings",act.length],["Checked-in",bookings.filter(b=>b.status==="checked-in").length],["Revenue","Rs "+act.reduce((a,b)=>a+b.price,0).toLocaleString()],["Avg rating","★ "+(feedbacks.reduce((a,f)=>a+f.rating,0)/feedbacks.length).toFixed(1)]].map(([k,v])=>`<div class="kpi"><b>${v}</b><span>${k}</span></div>`).join("");}
+function renderStylists(){$("stylists").innerHTML=stylists.map(s=>`<div class="stylist"><div class="av">${s.name[0]}</div><div style="flex:1"><b style="font-size:14px">${s.name}</b><small style="display:block;color:#9a6b82">${s.title}</small></div><span class="pill">★ ${s.rating}</span></div>`).join("");}
+function renderCats(){$("cats").innerHTML=["","Hair","Skin","Nails","Makeup"].map(c=>`<button class="chip ${cat===c?'on':''}" onclick="cat='${c}';renderCats();renderServices()">${c||"All"}</button>`).join("");}
+function renderServices(){const q=$("q").value.toLowerCase();
+ $("services").innerHTML=services.filter(s=>(!cat||s.cat===cat)&&s.name.toLowerCase().includes(q)).map(s=>`<div class="svc"><div><b>${s.name}</b><small>${s.cat} · ${s.dur} min</small></div><span class="price">Rs ${s.price.toLocaleString()}</span><button class="book" onclick="pick('${s.id}')">Book</button></div>`).join("")||"<p style='padding:12px 0;color:#9a6b82'>No service found.</p>";}
+function pick(id){$("bService").value=id;renderStylistOptions();$("bookCard").scrollIntoView({behavior:"smooth"});}
+function renderStylistOptions(){const s=svc($("bService").value);
+ $("bStylist").innerHTML=`<option value="">✨ Auto-assign best stylist</option>`+stylists.filter(st=>st.skills.includes(s.skill)).map(st=>`<option value="${st.id}">${st.name} — ★ ${st.rating}</option>`).join("");}
+const free=(sid,d,t)=>!bookings.some(b=>b.stylistId===sid&&b.date===d&&b.time===t&&b.status!=="cancelled");
+function book(){const s=svc($("bService").value),d=$("bDate").value,t=$("bTime").value;let sid=$("bStylist").value;
+ if(sid&&!free(sid,d,t))return toast("⚠️ Ye slot is stylist ke liye already booked hai");
+ if(!sid){const cand=stylists.filter(st=>st.skills.includes(s.skill)&&free(st.id,d,t)).sort((a,b)=>bookings.filter(x=>x.stylistId===a.id&&x.date===d).length-bookings.filter(x=>x.stylistId===b.id&&x.date===d).length||b.rating-a.rating);
+  if(!cand.length)return toast("⚠️ Is time par koi stylist available nahi");sid=cand[0].id;}
+ const b={id:"SAL-2027-"+(seq++),customer:$("bName").value||"Guest",serviceId:s.id,stylistId:sid,date:d,time:t,status:"confirmed",price:s.price};
+ bookings.push(b);renderAll();
+ $("confirmBox").innerHTML=`<div class="msg">💬 WhatsApp Confirmation\nAssalam-o-Alaikum ${b.customer}! Your ${s.name} with ${sty(sid).name} is confirmed for ${d} at ${t}. Ref: ${b.id}. Please arrive 10 minutes early. — ${$("brandName").value}</div>`;
+ toast("✅ Booking confirmed — "+sty(sid).name);}
+function renderBookings(){$("bookings").innerHTML=bookings.map(b=>`<div class="row"><div><b>${b.customer}</b><br><small style="color:#9a6b82">${svc(b.serviceId).name} · ${sty(b.stylistId).name}<br>${b.date} ${b.time} · ${b.id}</small></div>
+ <div style="text-align:right"><span class="pill ${b.status==="checked-in"?"in":b.status==="completed"?"done":""}">${b.status}</span><br>
+ ${b.status==="confirmed"?`<button class="small" style="margin-top:6px" onclick="act('${b.id}','checked-in')">Check-in</button>`:""}
+ ${b.status==="checked-in"?`<button class="small" style="margin-top:6px" onclick="act('${b.id}','completed')">Complete</button>`:""}</div></div>`).join("");
+ $("reminders").innerHTML=bookings.filter(b=>b.status==="confirmed").map(b=>`<div class="msg">🔔 Reminder → ${b.customer}: ${svc(b.serviceId).name} tomorrow ${b.date} at ${b.time} with ${sty(b.stylistId).name}. Reply YES to confirm. Ref: ${b.id}</div>`).join("")||"<p style='color:#9a6b82;font-size:13px'>No pending reminders.</p>";
+ $("fBooking").innerHTML=bookings.filter(b=>b.status==="completed").map(b=>`<option value="${b.id}">${b.customer} — ${svc(b.serviceId).name}</option>`).join("")||"<option value=''>Complete a booking first</option>";}
+function act(id,st){bookings.find(b=>b.id===id).status=st;renderAll();toast(st==="checked-in"?"🛎️ Checked in":"✅ Service completed");}
+function renderStars(){$("stars").innerHTML=[1,2,3,4,5].map(i=>`<span class="${i<=rating?'on':''}" onclick="rating=${i};renderStars()">★</span>`).join("");}
+function feedback(){const id=$("fBooking").value;if(!id)return toast("Pehle ek booking complete karein");
+ const b=bookings.find(x=>x.id===id);feedbacks.push({customer:b.customer,rating,comment:$("fComment").value});renderAll();toast("⭐ Feedback submitted — shukriya!");}
+function renderFb(){$("fbList").innerHTML=feedbacks.map(f=>`<div class="row"><div><b>${f.customer}</b><br><small style="color:#9a6b82">${f.comment}</small></div><span class="pill">★ ${f.rating}</span></div>`).join("");}
+function setColor(p,d){document.documentElement.style.setProperty("--plum",p);document.documentElement.style.setProperty("--deep",d);toast("🎨 Brand colour updated");}
+function renderAll(){renderKpis();renderBookings();renderFb();}
+$("bService").innerHTML=services.map(s=>`<option value="${s.id}">${s.name} — Rs ${s.price.toLocaleString()}</option>`).join("");
+renderCats();renderServices();renderStylists();renderStylistOptions();renderStars();renderAll();
+</script></body></html>

@@ -1,0 +1,11 @@
+{
+  "salonName": "Glow Studio Salon",
+  "logo": "assets/logo.png",
+  "address": "Main Boulevard, Faisalabad",
+  "phone": "+92 311 6611222",
+  "whatsapp": "+92 311 6611222",
+  "currency": "PKR",
+  "primaryColor": "#9d2c5a",
+  "accentColor": "#c9a227",
+  "reminderHoursBefore": 24
+}

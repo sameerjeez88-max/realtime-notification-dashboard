@@ -1,0 +1,8 @@
+{
+  "name": "salon-automation-app",
+  "version": "1.0.0",
+  "description": "Salon automation app with online booking, stylist assignment, WhatsApp confirmation, reminders, check-in and feedback",
+  "scripts": {
+    "test": "node src/index.test.js"
+  }
+}

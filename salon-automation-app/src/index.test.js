@@ -1,0 +1,18 @@
+const assert=require("assert");const app=require("./index");let n=0;const t=(name,fn)=>{fn();n++;console.log("ok -",name);};
+t("login roles",()=>{assert.strictEqual(app.login("admin@example.com","demo1234").role,"Admin");assert.throws(()=>app.login("admin@example.com","x"));});
+t("services filter+search",()=>{assert.strictEqual(app.listServices("Hair").length,3);assert.strictEqual(app.listServices("","facial").length,1);});
+t("qualified stylists",()=>{assert.deepStrictEqual(app.qualifiedStylists("balayage").map(s=>s.id),["ayesha"]);});
+t("slot free check",()=>{assert.strictEqual(app.isSlotFree("ayesha","2027-01-03","11:00"),false);assert.strictEqual(app.isSlotFree("ayesha","2027-01-03","13:00"),true);});
+t("auto stylist assignment",()=>{const s=app.assignStylist("facial","2027-01-04","10:00");assert.ok(["mariam","zainab"].includes(s.id));});
+t("online booking",()=>{const b=app.book({customer:"Test User",phone:"0300-0000000",serviceId:"haircut",date:"2027-01-04",time:"11:00"});assert.ok(b.id.startsWith("SAL-2027-"));assert.strictEqual(b.stylistId,"ayesha");});
+t("double booking blocked",()=>{assert.throws(()=>app.book({customer:"X",phone:"1",serviceId:"haircut",date:"2027-01-03",time:"11:00",stylistId:"ayesha"}),/already booked/);});
+t("unqualified stylist blocked",()=>{assert.throws(()=>app.book({customer:"X",phone:"1",serviceId:"bridal",date:"2027-01-04",time:"11:00",stylistId:"sana"}),/not qualified/);});
+t("whatsapp confirmation",()=>{const b=app.bookings[0];const m=app.confirmationMessage(b);assert.ok(m.includes(b.id)&&m.includes("Ayesha Khan"));});
+t("reminders list",()=>{const r=app.reminders("2027-01-03");assert.ok(r.length>=2&&r[0].channel==="WhatsApp");});
+t("check-in flow",()=>{const b=app.book({customer:"Check User",phone:"2",serviceId:"threading",date:"2027-01-04",time:"15:00"});assert.strictEqual(app.checkIn(b.id).status,"checked-in");assert.throws(()=>app.checkIn(b.id));});
+t("complete after check-in",()=>{const b=app.bookings.find(x=>x.customer==="Check User");assert.strictEqual(app.complete(b.id).status,"completed");});
+t("feedback after completion",()=>{const b=app.bookings.find(x=>x.customer==="Check User");const f=app.addFeedback(b.id,5,"Great!");assert.strictEqual(f.rating,5);assert.throws(()=>app.addFeedback(b.id,5),/already/);});
+t("feedback blocked before completion",()=>{assert.throws(()=>app.addFeedback(app.bookings[0].id,5),/only after/);});
+t("cancel frees slot",()=>{const b=app.book({customer:"Cancel User",phone:"3",serviceId:"pedicure",date:"2027-01-05",time:"10:00"});app.cancel(b.id);assert.strictEqual(app.isSlotFree(b.stylistId,"2027-01-05","10:00"),true);});
+t("dashboard totals",()=>{const d=app.dashboard();assert.strictEqual(d.services,8);assert.ok(d.revenue>0&&d.avgRating>=4);});
+console.log(`\n${n}/${n} tests pass`);
