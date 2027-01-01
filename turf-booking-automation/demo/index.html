@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Turf Booking Automation — Live Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:linear-gradient(160deg,#052e16,#14532d 55%,#052e16);color:#ecfdf5;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:18px 16px 90px}
+.hero{background:linear-gradient(135deg,#16a34a,#15803d);border-radius:24px;padding:22px;box-shadow:0 20px 40px rgba(0,0,0,.35);animation:up .5s ease}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1}}
+.hero h1{font-size:26px}.hero p{opacity:.9;font-size:13px;margin-top:4px}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);border-radius:20px;padding:16px;margin-top:14px;backdrop-filter:blur(6px)}
+label{font-size:12px;opacity:.85;display:block;margin:10px 0 4px}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.25);color:#fff;font-size:15px}
+button{background:#22c55e;color:#052e16;border:0;padding:13px 18px;border-radius:14px;font-weight:700;width:100%;margin-top:14px;cursor:pointer;font-size:15px;transition:.2s}
+button:active{transform:scale(.98)}button.ghost{background:rgba(255,255,255,.12);color:#fff}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kpi{background:rgba(255,255,255,.08);border-radius:16px;padding:14px}.kpi b{font-size:20px;display:block}.kpi span{font-size:11px;opacity:.8}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.slot{padding:12px 4px;border-radius:14px;text-align:center;background:rgba(34,197,94,.18);border:1px solid rgba(34,197,94,.5);cursor:pointer;font-size:13px}
+.slot small{display:block;opacity:.85;font-size:11px}.slot.booked{background:rgba(239,68,68,.15);border-color:rgba(239,68,68,.4);opacity:.65;cursor:not-allowed}
+.slot.sel{background:#22c55e;color:#052e16;font-weight:700}
+.row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px}
+.badge{background:#facc15;color:#422006;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700}
+.msg{background:rgba(0,0,0,.3);border-radius:14px;padding:12px;font-size:13px;margin-top:10px;line-height:1.5;white-space:pre-wrap}
+nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;background:rgba(5,46,22,.92);border:1px solid rgba(255,255,255,.15);border-radius:20px;display:flex;padding:6px;gap:4px}
+nav button{margin:0;background:transparent;color:#bbf7d0;padding:10px 2px;font-size:12px;border-radius:14px}
+nav button.on{background:#22c55e;color:#052e16}
+.screen{display:none}.screen.on{display:block;animation:up .35s ease}
+h2{font-size:18px;margin-bottom:6px}.sub{font-size:12px;opacity:.8}
+</style></head><body><div class="wrap">
+<div class="hero"><h1 id="brand">⚽ Turf Booking</h1><p>Slot availability • Advance payment • Confirmation • Reminders</p></div>
+
+<section class="screen on" id="s-login"><div class="card"><h2>Login</h2><p class="sub">Demo login pre-filled</p>
+<label>Email</label><input id="email" value="admin@demo.turf"><label>Password</label><input id="pass" type="password" value="demo1234">
+<button onclick="doLogin()">Login</button><div class="msg" id="loginMsg" style="display:none"></div></div></section>
+
+<section class="screen" id="s-home"><div class="kpis" id="kpis"></div>
+<div class="card"><h2>Today's Bookings</h2><div id="today"></div></div>
+<div class="card"><h2>🔔 Reminders</h2><div id="reminders"></div></div></section>
+
+<section class="screen" id="s-slots"><div class="card"><h2>Book a Slot</h2>
+<label>Turf</label><select id="turf" onchange="renderSlots()"><option value="T1">Arena A — 7-a-side Football</option><option value="T2">Arena B — 5-a-side Football</option><option value="T3">Cricket Box — Indoor</option></select>
+<label>Date</label><input type="date" id="date" value="2027-01-03" onchange="renderSlots()">
+<div class="slots" id="slots"></div>
+<label>Team name</label><input id="team" value="Falcons FC"><label>Your name</label><input id="cust" value="Ali Raza">
+<button onclick="book()">Book Selected Slot</button><div class="msg" id="bookMsg" style="display:none"></div></div></section>
+
+<section class="screen" id="s-mine"><div class="card"><h2>My Bookings</h2><div id="mine"></div></div></section>
+
+<section class="screen" id="s-set"><div class="card"><h2>Settings & Branding</h2>
+<label>Arena name</label><input id="bname" value="Turf Booking" oninput="document.getElementById('brand').textContent='⚽ '+this.value">
+<label>Advance %</label><input value="50"><label>Cancellation free hours</label><input value="6">
+<button onclick="alert('Settings saved (demo)')">Save Settings</button>
+<p class="sub" style="margin-top:10px">White-label: your logo, name, address and colours — no code changes.</p></div></section>
+</div>
+<nav><button class="on" onclick="go('login',this)">Login</button><button onclick="go('home',this)">Home</button><button onclick="go('slots',this)">Slots</button><button onclick="go('mine',this)">Bookings</button><button onclick="go('set',this)">Settings</button></nav>
+<script>
+const turfs={T1:{name:'Arena A — 7-a-side',price:3500,peak:4500},T2:{name:'Arena B — 5-a-side',price:2500,peak:3200},T3:{name:'Cricket Box — Indoor',price:3000,peak:3800}};
+const times=['06:00','07:00','08:00','09:00','10:00','16:00','17:00','18:00','19:00','20:00','21:00','22:00'];
+const peak=['18:00','19:00','20:00','21:00'];
+let bookings=[
+ {id:'TRF-1001',team:'Falcons FC',turfId:'T1',date:'2027-01-03',time:'19:00',total:4500,advance:2250,status:'Confirmed'},
+ {id:'TRF-1002',team:'Street Strikers',turfId:'T2',date:'2027-01-03',time:'20:00',total:3200,advance:1600,status:'Advance Paid'},
+ {id:'TRF-1004',team:'Night Owls',turfId:'T1',date:'2027-01-04',time:'21:00',total:4500,advance:0,status:'Pending Advance'}];
+let sel=null,seq=1005;
+const rs=n=>'Rs '+n.toLocaleString();
+function go(id,btn){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById('s-'+id).classList.add('on');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderAll();}
+function doLogin(){const m=document.getElementById('loginMsg');m.style.display='block';m.textContent=document.getElementById('pass').value==='demo1234'?'✅ Welcome, Arena Admin (Admin)':'❌ Invalid credentials';}
+function price(t,time){return peak.includes(time)?turfs[t].peak:turfs[t].price;}
+function renderSlots(){const t=document.getElementById('turf').value,d=document.getElementById('date').value;sel=null;
+ document.getElementById('slots').innerHTML=times.map(time=>{const b=bookings.find(x=>x.turfId===t&&x.date===d&&x.time===time&&x.status!=='Cancelled');
+ return `<div class="slot ${b?'booked':''}" onclick="pick(this,'${time}',${!!b})">${time}<small>${b?'Booked • '+b.team:rs(price(t,time))+(peak.includes(time)?' ⭐ peak':'')}</small></div>`;}).join('');}
+function pick(el,time,booked){if(booked)return;document.querySelectorAll('.slot').forEach(s=>s.classList.remove('sel'));el.classList.add('sel');sel=time;}
+function book(){const m=document.getElementById('bookMsg');m.style.display='block';if(!sel){m.textContent='⚠️ Pehle ek free slot select karein.';return;}
+ const t=document.getElementById('turf').value,d=document.getElementById('date').value,total=price(t,sel),adv=Math.round(total/2);
+ const b={id:'TRF-'+(seq++),team:document.getElementById('team').value,turfId:t,date:d,time:sel,total,advance:adv,status:'Confirmed'};bookings.push(b);
+ m.textContent=`✅ Booking Confirmed! ${b.team}, ${turfs[t].name} on ${d} at ${sel}. Total ${rs(total)}, advance paid ${rs(adv)}, balance ${rs(total-adv)} at venue. Ref: ${b.id}. WhatsApp confirmation sent (demo).`;
+ renderSlots();renderAll();}
+function cancel(id){const b=bookings.find(x=>x.id===id);b.status='Cancelled';alert(`Cancelled ${id}. Advance refund ${rs(b.advance)} (6+ hours before policy).`);renderAll();renderSlots();}
+function renderAll(){const active=bookings.filter(b=>b.status!=='Cancelled');
+ document.getElementById('kpis').innerHTML=[['Turfs',3],['Bookings',bookings.length],['Confirmed',bookings.filter(b=>b.status==='Confirmed').length],['Advance collected',rs(active.reduce((s,b)=>s+b.advance,0))]].map(k=>`<div class="kpi"><b>${k[1]}</b><span>${k[0]}</span></div>`).join('');
+ document.getElementById('today').innerHTML=bookings.filter(b=>b.date==='2027-01-03').map(b=>`<div class="row"><span>${b.time} • ${b.team}<br><small>${turfs[b.turfId].name}</small></span><span class="badge">${b.status}</span></div>`).join('')||'<p class="sub">No bookings</p>';
+ document.getElementById('reminders').innerHTML=active.map(b=>`<div class="msg">Reminder: ${b.team}, your slot is ${b.date} at ${b.time}. Balance ${rs(b.total-b.advance)}.</div>`).join('');
+ document.getElementById('mine').innerHTML=bookings.map(b=>`<div class="row"><span><b>${b.id}</b> ${b.team}<br><small>${turfs[b.turfId].name} • ${b.date} ${b.time} • ${rs(b.total)}</small></span><span>${b.status==='Cancelled'?'<span class="badge">Cancelled</span>':`<button class="ghost" style="width:auto;padding:8px 12px;margin:0" onclick="cancel('${b.id}')">Cancel</button>`}</span></div>`).join('');}
+renderSlots();renderAll();
+</script></body></html>

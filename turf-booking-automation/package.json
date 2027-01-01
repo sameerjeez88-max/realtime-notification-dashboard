@@ -1,0 +1,8 @@
+{
+  "name": "turf-booking-automation",
+  "version": "1.0.0",
+  "description": "Turf booking automation app with slot availability, advance payment, confirmation, reminders and cancellation",
+  "scripts": {
+    "test": "node src/index.test.js"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "businessName": "Your Turf Arena",
+  "logo": "assets/logo.png",
+  "address": "Your address",
+  "phone": "+92 300 0000000",
+  "whatsapp": "+92 300 0000000",
+  "currency": "PKR",
+  "advancePercent": 50,
+  "cancellationHours": 6,
+  "primaryColor": "#16a34a",
+  "secondaryColor": "#052e16"
+}
