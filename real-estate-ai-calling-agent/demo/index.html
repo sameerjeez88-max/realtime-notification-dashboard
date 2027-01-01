@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real Estate AI Calling Agent — Live Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:linear-gradient(160deg,#0b1220,#0e2a2e 55%,#0b3b3a);color:#eef6f5;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:18px 16px 96px}
+.brand{font-size:13px;letter-spacing:2px;color:#5eead4;text-transform:uppercase}
+h1{font-size:28px;line-height:1.15;margin:6px 0 4px}
+h1 span{color:#f5c451}
+.sub{color:#a7c4c0;font-size:14px;margin-bottom:16px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(94,234,212,.22);border-radius:18px;padding:16px;margin-bottom:14px;backdrop-filter:blur(6px)}
+label{font-size:12px;color:#a7c4c0;display:block;margin:10px 0 4px}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:#0d1b2a;color:#fff;font-size:15px}
+.btn{width:100%;padding:13px;border:0;border-radius:12px;background:linear-gradient(90deg,#14b8a6,#f5c451);color:#08201d;font-weight:700;font-size:15px;cursor:pointer;margin-top:14px}
+.btn:active{transform:scale(.98)}
+.chip{display:inline-block;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:700}
+.hot{background:#f5c451;color:#3a2a00}.warm{background:#134e4a;color:#5eead4}.cold{background:#334155;color:#cbd5e1}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:rgba(255,255,255,.06);border:1px solid rgba(94,234,212,.2);border-radius:16px;padding:14px}
+.kpi b{font-size:24px;display:block;color:#5eead4}.kpi small{color:#a7c4c0}
+.lead{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.08)}
+.lead:last-child{border-bottom:0}
+.lead small{color:#a7c4c0;display:block;margin-top:2px}
+.mini{padding:8px 12px;border-radius:10px;border:1px solid #14b8a6;background:transparent;color:#5eead4;font-weight:600;cursor:pointer;white-space:nowrap}
+.mini:active{background:#134e4a}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:min(448px,calc(100vw - 24px));display:flex;background:#0d1b2add;border:1px solid rgba(94,234,212,.3);border-radius:999px;padding:6px;backdrop-filter:blur(8px)}
+nav button{flex:1;border:0;background:transparent;color:#a7c4c0;padding:10px 4px;border-radius:999px;font-weight:600;font-size:13px;cursor:pointer}
+nav button.on{background:linear-gradient(90deg,#14b8a6,#2dd4bf);color:#04211d}
+.screen{display:none}.screen.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.wave{display:flex;gap:4px;align-items:center;height:44px;justify-content:center;margin:10px 0}
+.wave i{width:5px;border-radius:3px;background:#2dd4bf;animation:w 1s ease-in-out infinite}
+@keyframes w{0%,100%{height:10px}50%{height:40px}}
+.transcript p{background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;margin:8px 0;font-size:14px;line-height:1.45}
+.wa{background:#0b3d2e;border:1px solid #22c55e55;border-radius:14px;padding:12px;font-size:14px;line-height:1.5;white-space:pre-wrap}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:84px;background:#f5c451;color:#231a00;padding:11px 18px;border-radius:999px;font-weight:700;display:none;max-width:92vw;text-align:center}
+.skyline{height:64px;border-radius:14px;background:linear-gradient(180deg,#123,#0e2a2e);position:relative;overflow:hidden;margin-bottom:14px}
+.skyline i{position:absolute;bottom:0;background:#0a1a26;border-top:2px solid #f5c451}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body><div class="wrap">
+<div class="brand" id="agencyName">Skyline Properties</div>
+<h1>Real Estate <span>AI Calling Agent</span></h1>
+<p class="sub">AI calls every lead, qualifies budget, location &amp; timeline, books site visits and sends a WhatsApp summary. Demo data — fully functional.</p>
+<div class="skyline" id="sky"></div>
+
+<section class="screen on" id="s-login"><div class="card">
+<b>Login</b><label>Email</label><input id="email" value="admin@example.com">
+<label>Password</label><input id="pass" type="password" value="demo1234">
+<label>Role</label><select id="role"><option>Admin</option><option>Agent</option><option>Manager</option></select>
+<button class="btn" onclick="doLogin()">Login to Dashboard</button>
+<p class="sub" style="margin-top:10px">Demo login pre-filled — just tap Login.</p></div></section>
+
+<section class="screen" id="s-home">
+<div class="kpis" id="kpis"></div>
+<div class="card" style="margin-top:14px"><b>🔥 Hot leads needing a visit</b><div id="hotList"></div></div>
+<div class="card"><b>📞 Missed-call follow-ups</b><div id="missedList"></div></div>
+</section>
+
+<section class="screen" id="s-leads">
+<div class="card"><b>Leads</b><label>Search</label><input id="q" placeholder="Name, location, type…" oninput="renderLeads()"><div id="leadList"></div></div>
+<div class="card"><b>Add lead</b>
+<label>Name</label><input id="nlName" placeholder="Customer name">
+<label>Phone</label><input id="nlPhone" placeholder="03xx-xxxxxxx">
+<label>Property type</label><select id="nlType"><option>Apartment</option><option>House</option><option>Plot</option><option>Commercial</option><option>Farmhouse</option></select>
+<label>Location</label><select id="nlLoc"><option>DHA Phase 6</option><option>Bahria Town</option><option>Gulberg</option><option>Canal Road</option><option>Bedian Road</option><option>Main Boulevard</option></select>
+<label>Budget (PKR)</label><input id="nlBudget" type="number" value="30000000">
+<label>Timeline</label><select id="nlTime"><option value="immediate">Immediate</option><option value="1-month">Within 1 month</option><option value="3-months">3 months</option></select>
+<button class="btn" onclick="addLead()">Add Lead + AI Call</button></div>
+</section>
+
+<section class="screen" id="s-call"><div class="card">
+<b id="callTitle">AI Call</b>
+<div class="wave" id="wave"></div>
+<div class="transcript" id="transcript"></div>
+<div id="callResult"></div>
+<button class="btn" id="visitBtn" style="display:none" onclick="bookVisit()">Book Site Visit (Tomorrow 12:00)</button>
+<button class="btn" id="waBtn" style="display:none;background:linear-gradient(90deg,#22c55e,#86efac)" onclick="showWhatsApp()">Send WhatsApp Summary</button>
+<div id="waBox" style="margin-top:12px"></div>
+</div></section>
+
+<section class="screen" id="s-props"><div class="card"><b>Properties</b>
+<label>Filter by type</label><select id="pf" onchange="renderProps()"><option value="">All types</option><option>Apartment</option><option>House</option><option>Plot</option><option>Commercial</option><option>Farmhouse</option></select>
+<div id="propList"></div></div></section>
+
+<section class="screen" id="s-settings"><div class="card"><b>White-label branding</b>
+<label>Agency name</label><input id="setName" value="Skyline Properties">
+<label>Brand colour</label><input id="setColor" type="color" value="#14b8a6" style="height:48px;padding:4px">
+<button class="btn" onclick="applyBrand()">Apply Branding</button>
+<p class="sub" style="margin-top:10px">Client apna logo, naam, address aur colours settings se laga sakta hai — code change nahi karna padta. Database setup guide repo mein hai.</p></div></section>
+</div>
+
+<nav id="nav" style="display:none">
+<button data-s="home" class="on" onclick="go('home',this)">Home</button>
+<button data-s="leads" onclick="go('leads',this)">Leads</button>
+<button data-s="call" onclick="go('call',this)">AI Call</button>
+<button data-s="props" onclick="go('props',this)">Properties</button>
+<button data-s="settings" onclick="go('settings',this)">Settings</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const properties=[
+{id:"skyline-residences",name:"Skyline Residences 3BHK",type:"Apartment",location:"DHA Phase 6",price:28500000,area:"1,850 sq ft"},
+{id:"palm-villas",name:"Palm Villas 5 Marla",type:"House",location:"Bahria Town",price:34000000,area:"5 Marla"},
+{id:"canal-view-plots",name:"Canal View Plots",type:"Plot",location:"Canal Road",price:12500000,area:"10 Marla"},
+{id:"metro-heights",name:"Metro Heights 2BHK",type:"Apartment",location:"Gulberg",price:17500000,area:"1,200 sq ft"},
+{id:"orchard-farmhouses",name:"Orchard Farmhouses",type:"Farmhouse",location:"Bedian Road",price:65000000,area:"2 Kanal"},
+{id:"city-centre-shops",name:"City Centre Shops",type:"Commercial",location:"Main Boulevard",price:22000000,area:"450 sq ft"}];
+let leads=[
+{id:"LEAD-1001",name:"Ahmed Raza",phone:"0300-1234567",type:"Apartment",budget:30000000,location:"DHA Phase 6",timeline:"immediate",status:"new",score:null},
+{id:"LEAD-1002",name:"Sara Khan",phone:"0321-7654321",type:"House",budget:35000000,location:"Bahria Town",timeline:"1-month",status:"new",score:null},
+{id:"LEAD-1003",name:"Imran Sheikh",phone:"0333-5556677",type:"Plot",budget:10000000,location:"Canal Road",timeline:"3-months",status:"new",score:null},
+{id:"LEAD-1004",name:"Ayesha Malik",phone:"0345-9998877",type:"Apartment",budget:18000000,location:"Gulberg",timeline:"immediate",status:"qualified",score:88}];
+let missed=[{id:"MC-301",phone:"0301-2223344",name:"Unknown Caller",status:"pending"},{id:"MC-302",phone:"0322-8889900",name:"Hassan Ali",status:"pending"}];
+let visits=[{leadId:"LEAD-1004",property:"Metro Heights 2BHK",agent:"Usman Tariq",date:"2027-01-04",time:"11:00"}];
+let calls=1,current=null,seq=1005;
+const fmt=n=>"PKR "+(n/10000000).toFixed(2)+" Cr";
+const $=id=>document.getElementById(id);
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";setTimeout(()=>t.style.display="none",2600)}
+for(let i=0;i<14;i++){const b=document.createElement("i");b.style.left=(i*7.2)+"%";b.style.width="6%";b.style.height=(18+((i*37)%42))+"px";$("sky").appendChild(b)}
+for(let i=0;i<18;i++){const b=document.createElement("i");b.style.animationDelay=(i*0.07)+"s";$("wave").appendChild(b)}
+function go(s,btn){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("on"));$("s-"+s).classList.add("on");
+document.querySelectorAll("nav button").forEach(x=>x.classList.toggle("on",x.dataset.s===s));renderAll()}
+function doLogin(){if(!$("email").value.includes("@")||$("pass").value.length<4)return toast("Sahi email/password likhein");
+$("nav").style.display="flex";go("home");toast("Welcome, "+$("role").value+"!")}
+function band(l){return l.score===null?'<span class="chip cold">Not called</span>':l.score>=70?'<span class="chip hot">🔥 Hot '+l.score+'</span>':l.score>=45?'<span class="chip warm">Warm '+l.score+'</span>':'<span class="chip cold">Cold '+l.score+'</span>'}
+function leadRow(l){return `<div class="lead"><div><b>${l.name}</b> ${band(l)}<small>${l.type} · ${l.location} · ${fmt(l.budget)} · ${l.timeline} · ${l.status}</small></div><button class="mini" onclick="aiCall('${l.id}')">📞 AI Call</button></div>`}
+function renderAll(){
+const hot=leads.filter(l=>(l.score||0)>=70),pend=missed.filter(m=>m.status==="pending");
+$("kpis").innerHTML=[[leads.length,"Total leads"],[hot.length,"Hot leads"],[calls,"AI calls done"],[visits.length,"Site visits"],[pend.length,"Missed pending"],[fmt(leads.reduce((s,l)=>s+l.budget,0)),"Pipeline value"]].map(x=>`<div class="kpi"><b>${x[0]}</b><small>${x[1]}</small></div>`).join("");
+$("hotList").innerHTML=hot.length?hot.map(leadRow).join(""):'<p class="sub">Abhi koi hot lead nahi — Leads tab se AI call chalao.</p>';
+$("missedList").innerHTML=pend.length?pend.map(m=>`<div class="lead"><div><b>${m.name}</b><small>${m.phone} · AI callback + WhatsApp ready</small></div><button class="mini" onclick="followMissed('${m.id}')">Follow up</button></div>`).join(""):'<p class="sub">Sab missed calls follow up ho gayi ✅</p>';
+renderLeads();renderProps()}
+function renderLeads(){const q=($("q")?.value||"").toLowerCase();
+$("leadList").innerHTML=leads.filter(l=>(l.name+l.location+l.type).toLowerCase().includes(q)).map(leadRow).join("")||'<p class="sub">No leads found.</p>'}
+function renderProps(){const f=$("pf")?.value||"";
+$("propList").innerHTML=properties.filter(p=>!f||p.type===f).map(p=>`<div class="lead"><div><b>${p.name}</b><small>${p.type} · ${p.location} · ${p.area}</small></div><b style="color:#f5c451">${fmt(p.price)}</b></div>`).join("")}
+function qualify(l){const m=properties.filter(p=>p.type===l.type&&p.location===l.location);let s=0;
+if(m.length)s+=35;if(m.some(p=>p.price<=l.budget*1.1))s+=35;else if(l.budget>0)s+=10;
+s+=l.timeline==="immediate"?30:l.timeline==="1-month"?20:8;l.score=Math.min(s,100);
+l.status=l.score>=70?"qualified":l.score>=45?"nurture":"cold";return m}
+function aiCall(id){const l=leads.find(x=>x.id===id);current=l;go("call");
+$("callTitle").textContent="📞 AI calling "+l.name+" ("+l.phone+")…";
+$("transcript").innerHTML="";$("callResult").innerHTML="";$("waBox").innerHTML="";
+$("visitBtn").style.display="none";$("waBtn").style.display="none";
+const lines=[`Assalam-o-Alaikum ${l.name}, main ${$("agencyName").textContent} ki taraf se AI assistant bol raha hun. Aap ne ${l.type} mein interest dikhaya tha.`,
+`Aap ka budget takreeban ${fmt(l.budget)} hai aur preferred location ${l.location} — kya ye theek hai?`,
+`Purchase timeline: ${l.timeline}. Main matching options aur site visit arrange kar dun?`,
+`Bohat shukriya! Summary aur details WhatsApp par bhej raha hun.`];
+lines.forEach((line,i)=>setTimeout(()=>{const p=document.createElement("p");p.textContent="🤖 "+line;$("transcript").appendChild(p);
+if(i===lines.length-1){qualify(l);calls++;
+$("callResult").innerHTML=`<p style="margin-top:10px">Lead score: ${band(l)} <small style="color:#a7c4c0">budget + location + timeline par based</small></p>`;
+$("visitBtn").style.display="block";$("waBtn").style.display="block";renderAll()}},700*(i+1)))}
+function bookVisit(){if(!current)return;
+if(visits.some(v=>v.leadId===current.id))return toast("Is lead ki site visit pehle se booked hai");
+const m=properties.find(p=>p.type===current.type&&p.location===current.location)||properties[0];
+visits.push({leadId:current.id,property:m.name,agent:"Usman Tariq",date:"2027-01-05",time:"12:00"});
+current.status="visit-booked";toast("✅ Site visit booked: "+m.name);renderAll()}
+function showWhatsApp(){if(!current)return;const l=current,v=visits.find(x=>x.leadId===l.id);
+$("waBox").innerHTML=`<div class="wa">💬 WhatsApp summary sent to ${l.phone}:\n\nAssalam-o-Alaikum ${l.name}! ${$("agencyName").textContent} se call summary: ${l.type} in ${l.location}, budget ${fmt(l.budget)}, timeline ${l.timeline}.${v?`\n\n🏠 Site visit confirmed: ${v.property} on ${v.date} at ${v.time} with ${v.agent}. Location pin isi chat mein hai.`:"\n\nHamari team jald matching options bhejegi."}</div>`;
+toast("WhatsApp summary bhej diya ✅")}
+function followMissed(id){const m=missed.find(x=>x.id===id);m.status="callback-done";toast("AI callback + WhatsApp bhej diya: "+m.phone);renderAll()}
+function addLead(){const name=$("nlName").value.trim(),phone=$("nlPhone").value.trim();
+if(!name||!phone)return toast("Name aur phone lazmi hai");
+if(leads.some(l=>l.phone===phone))return toast("Duplicate lead — ye phone pehle se hai");
+const l={id:"LEAD-"+(seq++),name,phone,type:$("nlType").value,location:$("nlLoc").value,budget:+$("nlBudget").value||0,timeline:$("nlTime").value,status:"new",score:null};
+leads.unshift(l);toast("Lead add ho gaya — AI call shuru");aiCall(l.id)}
+function applyBrand(){$("agencyName").textContent=$("setName").value||"Skyline Properties";
+document.documentElement.style.setProperty("--brand",$("setColor").value);toast("Branding apply ho gayi ✅")}
+renderAll();
+</script></body></html>
