@@ -1,0 +1,15 @@
+const assert=require("assert");const app=require("./index");
+let n=0;const t=(name,fn)=>{fn();n++;console.log("ok -",name)};
+t("login customer",()=>assert(app.login("demo@example.com","customer").ok));
+t("login rejects wrong role",()=>assert(!app.login("demo@example.com","staff").ok));
+t("signup new customer",()=>assert(app.signup("Ayesha","ayesha@example.com","+92 311 0000000").ok));
+t("signup duplicate blocked",()=>assert(!app.signup("Ayesha","ayesha@example.com","+92 311 0000000").ok));
+t("filter by category",()=>assert(app.filterProducts({category:"Rings"}).length===2));
+t("filter by purity and budget",()=>assert(app.filterProducts({purity:"22K",maxBudget:200000}).every(p=>p.purity==="22K"&&p.price<=200000)));
+t("search products",()=>assert(app.filterProducts({search:"diamond"}).length===2));
+t("budget preferences recommend",()=>{const r=app.setBudgetPreferences("CUS-1001",{min:100000,max:500000,preferredCategories:["Rings"]});assert(r.ok&&r.recommended.length>0)});
+t("wishlist toggle",()=>{assert(app.toggleWishlist("CUS-1001","JW-001").wishlist.includes("JW-001"));assert(!app.toggleWishlist("CUS-1001","JW-001").wishlist.includes("JW-001"))});
+t("book appointment + WhatsApp confirmation",()=>{const r=app.bookAppointment("CUS-1001",{date:"2027-01-05",time:"12:00",productId:"JW-002"});assert(r.ok&&r.whatsapp.message.includes(r.appointment.reference))});
+t("duplicate slot blocked",()=>assert(!app.bookAppointment("CUS-1001",{date:"2027-01-05",time:"12:00"}).ok));
+t("dashboard counts",()=>{const d=app.dashboard();assert(d.products===8&&d.confirmed===1&&d.pendingFollowUps>=1)});
+console.log(n+"/"+n+" tests pass");

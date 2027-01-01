@@ -1,0 +1,6 @@
+{
+  "name": "jewellery-store-automation",
+  "version": "1.0.0",
+  "description": "Jewellery store automation app with catalogue, filters, budget preferences, showroom appointments and WhatsApp follow-up",
+  "scripts": { "test": "node src/index.test.js" }
+}

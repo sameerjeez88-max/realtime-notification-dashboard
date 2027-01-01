@@ -1,0 +1,94 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Jewellery Store Automation — Live Demo</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Georgia,'Times New Roman',serif;background:#e9dccb;color:#4a3421}
+.wrap{max-width:480px;margin:0 auto;padding:16px 16px 96px}
+.hero{background:linear-gradient(145deg,#f7efe3,#e5d3ba);border:1px solid #d8c3a5;border-radius:28px;padding:28px 22px;text-align:center;box-shadow:0 18px 40px rgba(120,85,45,.18)}
+.logo{font-size:54px;color:#9a6b35;line-height:1}.brand{font-size:30px;letter-spacing:1px;margin:6px 0 2px}.tag{font-style:italic;color:#8a6a48;font-size:14px}
+.card{background:#fbf6ee;border:1px solid #e2d0b6;border-radius:22px;padding:18px;margin-top:16px;box-shadow:0 10px 24px rgba(120,85,45,.10)}
+h2{margin:0 0 12px;font-size:20px;color:#6d4a26}label{font-size:13px;color:#8a6a48;display:block;margin-top:10px}
+input,select{width:100%;padding:12px;border:1px solid #d8c3a5;border-radius:14px;background:#fffaf2;font-family:inherit;font-size:15px;margin-top:4px}
+.btn{width:100%;padding:14px;border:0;border-radius:16px;background:#8a5a2b;color:#fff7ea;font-size:16px;font-family:inherit;cursor:pointer;margin-top:14px}
+.btn:active{transform:scale(.98)}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{padding:8px 14px;border-radius:999px;border:1px solid #c9a877;background:#f3e8d7;cursor:pointer;font-size:14px}.chip.on{background:#8a5a2b;color:#fff}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.prod{background:#fffaf2;border:1px solid #e2d0b6;border-radius:18px;padding:14px;position:relative}
+.gem{font-size:34px;text-align:center;padding:10px 0}.prod b{font-size:15px}.meta{font-size:12px;color:#8a6a48}.price{color:#8a5a2b;font-weight:bold;margin-top:6px}
+.heart{position:absolute;top:8px;right:10px;border:0;background:none;font-size:20px;cursor:pointer;color:#c9a877}.heart.on{color:#b03a2e}
+.screen{display:none}.screen.on{display:block;animation:fade .35s}@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+nav{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);width:min(448px,calc(100vw - 24px));background:#4a3421;border-radius:999px;display:flex;justify-content:space-around;padding:10px;box-shadow:0 14px 30px rgba(0,0,0,.25)}
+nav button{background:none;border:0;color:#e9dccb;font-family:inherit;font-size:13px;cursor:pointer;padding:6px 10px;border-radius:999px}nav button.on{background:#c9a877;color:#4a3421}
+.msg{background:#eef6e9;border:1px solid #b9d3a8;border-radius:14px;padding:12px;font-size:14px;margin-top:12px;display:none}
+.kpi{display:flex;gap:10px}.kpi div{flex:1;text-align:center;background:#f3e8d7;border-radius:16px;padding:12px}.kpi b{font-size:22px;color:#8a5a2b;display:block}
+input[type=range]{accent-color:#8a5a2b}
+</style></head><body><div class="wrap">
+<div class="hero"><div class="logo">✦</div><div class="brand" id="brandName">Gini Jewellers</div><div class="tag">Every Piece, Affordability &amp; Elegance</div></div>
+
+<section class="screen on" id="s-login"><div class="card"><h2>Welcome Back</h2>
+<label>Email</label><input id="email" value="demo@example.com">
+<label>Password</label><input type="password" value="demo1234">
+<button class="btn" onclick="go('home')">Login</button>
+<p class="meta" style="text-align:center;margin-top:14px">New here? <a href="#" onclick="go('signup');return false" style="color:#8a5a2b">Create account</a></p></div></section>
+
+<section class="screen" id="s-signup"><div class="card"><h2>Sign Up</h2>
+<label>Your Name</label><input id="suName" placeholder="Your name">
+<label>Email</label><input id="suEmail" placeholder="you@example.com">
+<label>WhatsApp Number</label><input id="suPhone" placeholder="+92 3xx xxxxxxx">
+<label>Password</label><input type="password" placeholder="••••••••">
+<button class="btn" onclick="signup()">Create Account</button><div class="msg" id="suMsg"></div></div></section>
+
+<section class="screen" id="s-home"><div class="card"><h2>All Products</h2>
+<input id="search" placeholder="Search rings, necklaces…" oninput="render()">
+<label>Category</label><div class="chips" id="cats"></div>
+<label>Purity</label><div class="chips" id="purities"></div>
+<label>Max Budget: <b id="budgetLbl">Rs 500,000</b></label>
+<input type="range" id="budget" min="50000" max="1300000" step="10000" value="500000" oninput="render()">
+</div><div class="grid" id="grid" style="margin-top:16px"></div></section>
+
+<section class="screen" id="s-appt"><div class="card"><h2>Showroom Appointment</h2>
+<label>Product to View</label><select id="apptProduct"></select>
+<label>Date</label><input type="date" id="apptDate" value="2027-01-05">
+<label>Time</label><select id="apptTime"><option>11:00</option><option selected>12:00</option><option>15:00</option><option>17:00</option></select>
+<button class="btn" onclick="book()">Book Appointment</button>
+<div class="msg" id="apptMsg"></div></div>
+<div class="card"><h2>Follow-ups</h2><div id="followups" class="meta">No follow-ups yet. Book an appointment to see WhatsApp confirmation and reminders here.</div></div></section>
+
+<section class="screen" id="s-profile"><div class="card" style="text-align:center"><div class="gem">👤</div><h2>Demo Customer</h2><div class="meta">demo@example.com · Faisalabad</div>
+<div class="kpi" style="margin-top:16px"><div><b id="wishCount">0</b>Wishlist</div><div><b id="apptCount">0</b>Appointments</div><div><b>4.9</b>Store Rating</div></div></div>
+<div class="card"><h2>Budget Preferences</h2>
+<label>Preferred Budget (Rs)</label><input id="prefBudget" type="number" value="500000">
+<label>Favourite Category</label><select id="prefCat"><option>Rings</option><option>Necklaces</option><option>Bangles</option><option>Earrings</option><option>Bracelets</option></select>
+<button class="btn" onclick="savePrefs()">Save Preferences</button><div class="msg" id="prefMsg"></div></div>
+<div class="card"><h2>Store Settings (White-label)</h2>
+<label>Store Name</label><input id="storeName" value="Gini Jewellers" oninput="document.getElementById('brandName').textContent=this.value">
+<p class="meta">Owner can change logo, name, address and colours from settings — no code changes.</p></div></section>
+</div>
+<nav><button class="on" onclick="go('login',this)">Login</button><button onclick="go('home',this)">Catalogue</button><button onclick="go('appt',this)">Appointment</button><button onclick="go('profile',this)">Profile</button></nav>
+<script>
+const products=[
+{id:"JW-001",name:"Classic Gold Ring",category:"Rings",purity:"22K",price:185000,icon:"💍"},
+{id:"JW-002",name:"Diamond Solitaire Ring",category:"Rings",purity:"18K",price:425000,icon:"💎"},
+{id:"JW-003",name:"Bridal Gold Necklace Set",category:"Necklaces",purity:"22K",price:1250000,icon:"📿"},
+{id:"JW-004",name:"Pearl Pendant Necklace",category:"Necklaces",purity:"18K",price:265000,icon:"🦪"},
+{id:"JW-005",name:"Gold Bangle Pair",category:"Bangles",purity:"22K",price:815000,icon:"⭕"},
+{id:"JW-006",name:"Diamond Stud Earrings",category:"Earrings",purity:"18K",price:340000,icon:"✨"},
+{id:"JW-007",name:"Silver Charm Bracelet",category:"Bracelets",purity:"925",price:45000,icon:"🔗"},
+{id:"JW-008",name:"Gold Chain Bracelet",category:"Bracelets",purity:"21K",price:430000,icon:"⛓️"}];
+let cat="All",pur="All",wish=new Set(),appts=[];
+const fmt=n=>"Rs "+n.toLocaleString();
+function chips(el,vals,set){el.innerHTML=vals.map(v=>`<button class="chip ${v===(el.id==="cats"?cat:pur)?"on":""}" onclick="${set}('${v}')">${v}</button>`).join("")}
+function setCat(v){cat=v;render()}function setPur(v){pur=v;render()}
+function render(){chips(cats,["All","Rings","Necklaces","Bangles","Earrings","Bracelets"],"setCat");chips(purities,["All","22K","21K","18K","925"],"setPur");
+budgetLbl.textContent=fmt(+budget.value);
+const list=products.filter(p=>(cat==="All"||p.category===cat)&&(pur==="All"||p.purity===pur)&&p.price<=+budget.value&&p.name.toLowerCase().includes(search.value.toLowerCase()));
+grid.innerHTML=list.length?list.map(p=>`<div class="prod"><button class="heart ${wish.has(p.id)?"on":""}" onclick="toggleWish('${p.id}')">♥</button><div class="gem">${p.icon}</div><b>${p.name}</b><div class="meta">${p.category} · ${p.purity}</div><div class="price">${fmt(p.price)}</div><button class="btn" style="padding:9px;font-size:14px" onclick="pick('${p.id}')">Book to View</button></div>`).join(""):'<p class="meta">No pieces match these filters.</p>';
+apptProduct.innerHTML=products.map(p=>`<option value="${p.id}">${p.name} — ${fmt(p.price)}</option>`).join("")}
+function toggleWish(id){wish.has(id)?wish.delete(id):wish.add(id);wishCount.textContent=wish.size;render()}
+function pick(id){apptProduct.value=id;go("appt")}
+function book(){const key=apptDate.value+" "+apptTime.value;if(appts.includes(key)){apptMsg.style.display="block";apptMsg.textContent="⚠️ This slot is already booked. Please choose another time.";return}
+appts.push(key);apptCount.textContent=appts.length;const p=products.find(x=>x.id===apptProduct.value);const ref="APT-2027-"+(3000+appts.length);
+apptMsg.style.display="block";apptMsg.innerHTML="✅ <b>WhatsApp confirmation (demo):</b><br>Assalamualaikum Demo Customer, your showroom appointment <b>"+ref+"</b> is confirmed for "+apptDate.value+" at "+apptTime.value+" to view "+p.name+". Reply YES to confirm or RESCHEDULE to change.";
+followups.innerHTML="🔔 Reminder scheduled: appointment "+ref+" on "+apptDate.value+"<br>💬 Follow-up after visit: thank-you + care tips on WhatsApp";}
+function signup(){suMsg.style.display="block";suMsg.textContent="✅ Account created (demo) for "+(suName.value||"you")+". Welcome offer will be sent on WhatsApp.";setTimeout(()=>go("home"),900)}
+function savePrefs(){prefMsg.style.display="block";prefMsg.textContent="✅ Preferences saved. New pieces under "+fmt(+prefBudget.value)+" in "+prefCat.value+" will be sent to you on WhatsApp.";budget.value=prefBudget.value;cat=prefCat.value;render()}
+function go(id,btn){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("on"));document.getElementById("s-"+id).classList.add("on");
+document.querySelectorAll("nav button").forEach(b=>b.classList.remove("on"));if(btn)btn.classList.add("on");window.scrollTo(0,0)}
+render();
+</script></body></html>
