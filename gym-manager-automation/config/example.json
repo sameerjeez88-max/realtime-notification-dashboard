@@ -1,0 +1,14 @@
+{
+  "businessName": "Your Gym",
+  "logo": "",
+  "address": "",
+  "phone": "",
+  "whatsapp": "",
+  "currency": "PKR",
+  "primaryColor": "#f59e0b",
+  "expiryReminderDays": [
+    7,
+    3,
+    1
+  ]
+}

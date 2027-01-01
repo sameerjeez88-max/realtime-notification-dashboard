@@ -1,0 +1,10 @@
+const assert=require("assert");const {expiryStatus,whatsappReminder,paymentSummary,dailyReport,login}=require("./index");
+const now=new Date("2027-01-01");
+assert.equal(expiryStatus({expiryDate:"2027-01-20"},now),"active");
+assert.equal(expiryStatus({expiryDate:"2027-01-05"},now),"expiring-soon");
+assert.equal(expiryStatus({expiryDate:"2026-12-20"},now),"expired");
+assert.ok(whatsappReminder({name:"Ali",expiryDate:"2027-01-05"},"FitPro").includes("Ali"));
+assert.equal(paymentSummary([{amount:5000,status:"paid"},{amount:3000,status:"pending"}]).total,8000);
+assert.equal(dailyReport([{expiryDate:"2027-02-01"}], [{amount:5000,status:"paid"}],now).revenue,5000);
+assert.equal(login("a@b.com","x",[{email:"a@b.com",password:"x",role:"admin",name:"Admin"}]).ok,true);
+console.log("7/7 tests pass");
