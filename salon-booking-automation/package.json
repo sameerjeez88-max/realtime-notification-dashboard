@@ -1,0 +1,11 @@
+{
+  "name": "salon-booking-automation",
+  "version": "1.0.0",
+  "description": "Appointment booking, stylist schedules, smart reminders and offers follow-up for salons and spas.",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test src/index.test.js"
+  },
+  "author": "Rana Yasir (FastekDot)",
+  "license": "MIT"
+}

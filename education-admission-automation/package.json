@@ -1,0 +1,11 @@
+{
+  "name": "education-admission-automation",
+  "version": "1.0.0",
+  "description": "Course enquiry handling, counselling booking, document checklist reminders and an admission dashboard for institutes.",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test src/index.test.js"
+  },
+  "author": "Rana Yasir (FastekDot)",
+  "license": "MIT"
+}

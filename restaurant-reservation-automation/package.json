@@ -1,0 +1,11 @@
+{
+  "name": "restaurant-reservation-automation",
+  "version": "1.0.0",
+  "description": "Table booking chatbot, QR menu ordering, guest reminders and an owner dashboard for restaurants and cafes.",
+  "main": "src/index.js",
+  "scripts": {
+    "test": "node --test src/index.test.js"
+  },
+  "author": "Rana Yasir (FastekDot)",
+  "license": "MIT"
+}
