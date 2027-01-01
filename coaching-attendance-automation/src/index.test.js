@@ -1,0 +1,18 @@
+const assert=require('assert');const m=require('./index');let n=0;const t=(name,fn)=>{fn();n++;console.log('ok',n,name);};
+t('login admin',()=>assert.strictEqual(m.login('admin@demo.coaching','demo1234').role,'Admin'));
+t('login rejects wrong',()=>assert.throws(()=>m.login('admin@demo.coaching','x')));
+t('batch students',()=>assert.strictEqual(m.batchStudents('B1').length,3));
+t('search students',()=>assert.strictEqual(m.searchStudents('fatima')[0].id,'S2'));
+t('mark present on time',()=>{const r=m.markAttendance({studentId:'S1',date:'2027-01-04',checkIn:'16:05'});assert.strictEqual(r.status,'Present');});
+t('mark late after grace',()=>{const r=m.markAttendance({studentId:'S2',date:'2027-01-04',checkIn:'16:25'});assert.strictEqual(r.status,'Late');assert.strictEqual(r.lateBy,25);});
+t('duplicate marking blocked',()=>assert.throws(()=>m.markAttendance({studentId:'S1',date:'2027-01-04',checkIn:'16:06'}),/already marked/));
+t('absent detection not ready early',()=>{const r=m.detectAbsentees('B1','2027-01-06','16:10');assert.strictEqual(r.ready,false);});
+t('absent detection marks missing + leave',()=>{m.applyLeave({studentId:'S3',from:'2027-01-06',to:'2027-01-06',reason:'Sick'});const lv=m.leaves[m.leaves.length-1];m.decideLeave(lv.id,true);m.markAttendance({studentId:'S1',date:'2027-01-06',checkIn:'15:59'});const r=m.detectAbsentees('B1','2027-01-06','16:25');assert.strictEqual(r.ready,true);assert.strictEqual(r.absentees.find(a=>a.studentId==='S2').status,'Absent');assert.strictEqual(r.absentees.find(a=>a.studentId==='S3').status,'Leave');});
+t('parent WhatsApp absent alert',()=>{const a=m.parentAlert('ATT-1003');assert.strictEqual(a.channel,'WhatsApp');assert.ok(a.message.includes('ABSENT'));});
+t('parent late alert',()=>assert.ok(m.parentAlert('ATT-1002').message.includes('LATE')));
+t('apply + approve leave',()=>{const lv=m.applyLeave({studentId:'S4',from:'2027-01-08',to:'2027-01-09',reason:'Trip'});assert.strictEqual(m.decideLeave(lv.id,true).status,'Approved');});
+t('duplicate leave blocked',()=>assert.throws(()=>m.applyLeave({studentId:'S4',from:'2027-01-09',to:'2027-01-10'}),/already applied/));
+t('late follow-up at 3 lates',()=>{assert.ok(m.lateCount('S2')>=3);assert.ok(m.lateFollowUps().find(x=>x.studentId==='S2'));});
+t('student report percentage',()=>{const r=m.studentReport('S1');assert.strictEqual(r.percentage,100);});
+t('dashboard counts',()=>{const d=m.dashboard('2027-01-02');assert.strictEqual(d.present,4);assert.strictEqual(d.absent,1);assert.strictEqual(d.late,2);});
+console.log(`\n${n}/${n} tests pass`);

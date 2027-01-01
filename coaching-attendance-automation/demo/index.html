@@ -1,0 +1,85 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Coaching Attendance Automation — Live Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+body{background:linear-gradient(160deg,#1e0a2e,#3b1155 55%,#1e0a2e);color:#f5efff;min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:18px 16px 90px}
+.hero{background:linear-gradient(135deg,#7c3aed,#db2777);border-radius:24px;padding:22px;box-shadow:0 20px 40px rgba(0,0,0,.4);animation:up .5s ease}
+@keyframes up{from{opacity:0;transform:translateY(14px)}to{opacity:1}}
+.hero h1{font-size:25px}.hero p{opacity:.92;font-size:13px;margin-top:4px}
+.card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);border-radius:20px;padding:16px;margin-top:14px;backdrop-filter:blur(6px)}
+label{font-size:12px;opacity:.85;display:block;margin:10px 0 4px}
+input,select{width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.28);color:#fff;font-size:15px}
+button{background:#f59e0b;color:#2a1503;border:0;padding:13px 18px;border-radius:14px;font-weight:800;width:100%;margin-top:14px;cursor:pointer;font-size:15px;transition:.2s}
+button:active{transform:scale(.98)}button.ghost{background:rgba(255,255,255,.13);color:#fff}button.small{width:auto;padding:7px 12px;margin:0;font-size:12px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.kpi{background:rgba(255,255,255,.08);border-radius:16px;padding:14px}.kpi b{font-size:22px;display:block}.kpi span{font-size:11px;opacity:.82}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid rgba(255,255,255,.1);font-size:14px}
+.row small{display:block;opacity:.75;font-size:12px;margin-top:2px}
+.badge{padding:3px 9px;border-radius:99px;font-size:11px;font-weight:800;white-space:nowrap}
+.Present{background:#22c55e;color:#052e16}.Late{background:#facc15;color:#422006}.Absent{background:#ef4444;color:#fff}.Leave{background:#38bdf8;color:#082f49}.Pending{background:#a78bfa;color:#2e1065}.Approved{background:#22c55e;color:#052e16}
+.msg{background:rgba(0,0,0,.32);border-radius:14px;padding:12px;font-size:13px;margin-top:10px;line-height:1.55;white-space:pre-wrap}
+nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;background:rgba(30,10,46,.94);border:1px solid rgba(255,255,255,.16);border-radius:20px;display:flex;padding:6px;gap:4px}
+nav button{margin:0;background:transparent;color:#ddd6fe;padding:10px 2px;font-size:12px;border-radius:14px}
+nav button.on{background:#f59e0b;color:#2a1503}
+.screen{display:none}.screen.on{display:block;animation:up .35s ease}
+h2{font-size:18px;margin-bottom:6px}.sub{font-size:12px;opacity:.82}
+</style></head><body><div class="wrap">
+<div class="hero"><h1 id="brand">🎓 Coaching Attendance</h1><p>Digital attendance • Absent detection • WhatsApp parent alerts • Leave & late follow-up</p></div>
+
+<section class="screen on" id="s-login"><div class="card"><h2>Login</h2><p class="sub">Demo login pre-filled — Admin / Teacher / Parent</p>
+<label>Email</label><input id="email" value="admin@demo.coaching"><label>Password</label><input id="pass" type="password" value="demo1234">
+<button onclick="doLogin()">Login</button><div class="msg" id="loginMsg" style="display:none"></div></div></section>
+
+<section class="screen" id="s-home"><div class="kpis" id="kpis"></div>
+<div class="card"><h2>Today's Attendance</h2><p class="sub">2 Jan 2027 • all batches</p><div id="today"></div></div>
+<div class="card"><h2>⚠️ Late Follow-ups</h2><div id="follow"></div></div></section>
+
+<section class="screen" id="s-mark"><div class="card"><h2>Mark Attendance</h2>
+<label>Batch</label><select id="batch" onchange="renderMark()"><option value="B1">Class 10 — Maths (16:00)</option><option value="B2">Class 12 — Physics (17:30)</option><option value="B3">MDCAT — Biology (18:00)</option></select>
+<label>Date</label><input type="date" id="date" value="2027-01-04">
+<label>Check-in time</label><input type="time" id="ctime" value="16:25">
+<label>Method</label><select id="method"><option>QR</option><option>Biometric</option><option>Manual</option></select>
+<div id="markList"></div>
+<button class="ghost" onclick="detect()">🔍 Run Absent Detection (20 min after class)</button>
+<div class="msg" id="markMsg" style="display:none"></div></div></section>
+
+<section class="screen" id="s-leave"><div class="card"><h2>Leave Applications</h2><div id="leaves"></div>
+<label>Student</label><select id="lvStudent"></select>
+<label>From</label><input type="date" id="lvFrom" value="2027-01-08"><label>To</label><input type="date" id="lvTo" value="2027-01-08">
+<label>Reason</label><input id="lvReason" value="Family function">
+<button onclick="applyLeave()">Apply Leave</button><div class="msg" id="lvMsg" style="display:none"></div></div></section>
+
+<section class="screen" id="s-set"><div class="card"><h2>Settings & Branding</h2>
+<label>Academy name</label><input id="bname" value="Coaching Attendance" oninput="document.getElementById('brand').textContent='🎓 '+this.value">
+<label>Late grace (minutes)</label><input value="10"><label>Absent detection after (minutes)</label><input value="20">
+<label>Late warning at (times)</label><input value="3">
+<button onclick="alert('Settings saved (demo)')">Save Settings</button>
+<p class="sub" style="margin-top:10px">White-label: your academy logo, name, address and colours — no code changes. Parent alerts go on WhatsApp.</p></div></section>
+</div>
+<nav><button class="on" onclick="go('login',this)">Login</button><button onclick="go('home',this)">Home</button><button onclick="go('mark',this)">Attendance</button><button onclick="go('leave',this)">Leave</button><button onclick="go('set',this)">Settings</button></nav>
+<script>
+const batches={B1:{name:'Class 10 — Maths',time:'16:00'},B2:{name:'Class 12 — Physics',time:'17:30'},B3:{name:'MDCAT — Biology',time:'18:00'}};
+const students=[{id:'S1',name:'Ali Raza',b:'B1',roll:'10-01'},{id:'S2',name:'Fatima Noor',b:'B1',roll:'10-02'},{id:'S3',name:'Bilal Ahmed',b:'B1',roll:'10-03'},{id:'S4',name:'Ayesha Khan',b:'B2',roll:'12-01'},{id:'S5',name:'Usman Tariq',b:'B2',roll:'12-02'},{id:'S6',name:'Zainab Ali',b:'B3',roll:'MD-01'},{id:'S7',name:'Hamza Sheikh',b:'B3',roll:'MD-02'},{id:'S8',name:'Maryam Aslam',b:'B3',roll:'MD-03'}];
+let att=[{s:'S1',d:'2027-01-02',st:'Present',t:'15:58',m:'QR'},{s:'S2',d:'2027-01-02',st:'Late',t:'16:14',m:'QR'},{s:'S3',d:'2027-01-02',st:'Absent',t:null,m:'Auto-detected'},{s:'S4',d:'2027-01-02',st:'Present',t:'17:27',m:'Biometric'},{s:'S5',d:'2027-01-02',st:'Leave',t:null,m:'Manual'},{s:'S6',d:'2027-01-02',st:'Present',t:'17:55',m:'QR'},{s:'S7',d:'2027-01-02',st:'Late',t:'18:19',m:'Manual'},{s:'S8',d:'2027-01-02',st:'Present',t:'17:59',m:'QR'},{s:'S2',d:'2026-12-30',st:'Late',t:'16:11',m:'QR'},{s:'S2',d:'2026-12-28',st:'Late',t:'16:09',m:'QR'}];
+let leaves=[{id:'LV-501',s:'S5',from:'2027-01-02',to:'2027-01-03',reason:'Family function',status:'Approved'},{id:'LV-502',s:'S6',from:'2027-01-05',to:'2027-01-05',reason:'Doctor appointment',status:'Pending'}];
+const $=id=>document.getElementById(id), stu=id=>students.find(s=>s.id===id), mins=t=>{const[a,b]=t.split(':').map(Number);return a*60+b};
+function go(id,btn){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));$('s-'+id).classList.add('on');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));btn.classList.add('on');render()}
+function doLogin(){const ok=['admin@demo.coaching','teacher@demo.coaching','parent@demo.coaching'].includes($('email').value)&&$('pass').value==='demo1234';$('loginMsg').style.display='block';$('loginMsg').textContent=ok?'✅ Welcome! Opening dashboard…':'❌ Invalid credentials (demo password: demo1234)';if(ok)setTimeout(()=>go('home',document.querySelectorAll('nav button')[1]),500)}
+function render(){const day=att.filter(a=>a.d==='2027-01-02');
+$('kpis').innerHTML=[['Students',students.length],['Present',day.filter(a=>a.st==='Present').length],['Late',day.filter(a=>a.st==='Late').length],['Absent',day.filter(a=>a.st==='Absent').length]].map(x=>`<div class="kpi"><b>${x[1]}</b><span>${x[0]} today</span></div>`).join('');
+$('today').innerHTML=day.map(a=>`<div class="row"><div>${stu(a.s).name}<small>${batches[stu(a.s).b].name} • ${a.t||'no check-in'} • ${a.m}</small></div><span class="badge ${a.st}">${a.st}</span></div>`).join('');
+const late=students.map(s=>({s,c:att.filter(a=>a.s===s.id&&a.st==='Late').length})).filter(x=>x.c>=3);
+$('follow').innerHTML=late.length?late.map(x=>`<div class="row"><div>${x.s.name}<small>Late ${x.c} times — WhatsApp follow-up to parent</small></div><span class="badge Late">Warning</span></div>`).join(''):'<p class="sub">No late warnings.</p>';
+renderMark();renderLeaves();
+$('lvStudent').innerHTML=students.map(s=>`<option value="${s.id}">${s.name} (${s.roll})</option>`).join('');}
+function renderMark(){const b=$('batch').value,d=$('date').value;
+$('markList').innerHTML=students.filter(s=>s.b===b).map(s=>{const a=att.find(x=>x.s===s.id&&x.d===d);return `<div class="row"><div>${s.name}<small>Roll ${s.roll}</small></div>${a?`<span class="badge ${a.st}">${a.st}${a.t?' '+a.t:''}</span>`:`<button class="small" onclick="mark('${s.id}')">Check In</button>`}</div>`}).join('')}
+function mark(id){const s=stu(id),d=$('date').value,t=$('ctime').value;if(att.find(a=>a.s===id&&a.d===d))return show('markMsg','Already marked for this date.');const lateBy=mins(t)-mins(batches[s.b].time);const st=lateBy>10?'Late':'Present';att.push({s:id,d,st,t,m:$('method').value});show('markMsg',st==='Late'?`⚠️ ${s.name} marked LATE (${lateBy} min). WhatsApp alert sent to parent.`:`✅ ${s.name} marked Present at ${t} via ${$('method').value}.`);render()}
+function detect(){const b=$('batch').value,d=$('date').value;const found=[];students.filter(s=>s.b===b).forEach(s=>{if(att.find(a=>a.s===s.id&&a.d===d))return;const lv=leaves.find(l=>l.s===s.id&&l.status==='Approved'&&d>=l.from&&d<=l.to);const st=lv?'Leave':'Absent';att.push({s:s.id,d,st,t:null,m:'Auto-detected'});found.push(`${s.name}: ${st}${st==='Absent'?' — WhatsApp alert to parent':''}`)});show('markMsg',found.length?'🔍 Absent detection complete:\n'+found.join('\n'):'All students already marked for this date.');render()}
+function renderLeaves(){$('leaves').innerHTML=leaves.map(l=>`<div class="row"><div>${stu(l.s).name}<small>${l.from} → ${l.to} • ${l.reason}</small></div><span>${l.status==='Pending'?`<button class="small" onclick="decide('${l.id}',true)">Approve</button> <button class="small ghost" onclick="decide('${l.id}',false)">Reject</button>`:`<span class="badge ${l.status}">${l.status}</span>`}</span></div>`).join('')}
+function decide(id,ok){leaves.find(l=>l.id===id).status=ok?'Approved':'Rejected';render()}
+function applyLeave(){const s=$('lvStudent').value,from=$('lvFrom').value,to=$('lvTo').value;if(leaves.find(l=>l.s===s&&l.status!=='Rejected'&&from<=l.to&&to>=l.from))return show('lvMsg','Leave already applied for these dates.');leaves.push({id:'LV-'+(503+leaves.length-2),s,from,to,reason:$('lvReason').value,status:'Pending'});show('lvMsg','✅ Leave applied. Admin approval pending.');render()}
+function show(id,txt){$(id).style.display='block';$(id).textContent=txt}
+render();
+</script></body></html>
