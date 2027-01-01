@@ -1,0 +1,10 @@
+CREATE DATABASE school_automation; USE school_automation;
+CREATE TABLE users(id BIGINT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(120),email VARCHAR(160) UNIQUE,password VARCHAR(255),role ENUM('admin','teacher','parent','student'));
+CREATE TABLE students(id BIGINT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(120),class VARCHAR(20),section VARCHAR(10),roll INT,guardian VARCHAR(120),phone VARCHAR(30));
+CREATE TABLE attendance(id BIGINT AUTO_INCREMENT PRIMARY KEY,student_id BIGINT,date DATE,present TINYINT,FOREIGN KEY(student_id) REFERENCES students(id));
+CREATE TABLE results(id BIGINT AUTO_INCREMENT PRIMARY KEY,student_id BIGINT,subject VARCHAR(80),marks DECIMAL(5,2),term VARCHAR(40));
+CREATE TABLE homework(id BIGINT AUTO_INCREMENT PRIMARY KEY,class VARCHAR(20),subject VARCHAR(80),title VARCHAR(200),due_date DATE);
+CREATE TABLE exams(id BIGINT AUTO_INCREMENT PRIMARY KEY,subject VARCHAR(80),exam_date DATE,type VARCHAR(60));
+CREATE TABLE enquiries(id BIGINT AUTO_INCREMENT PRIMARY KEY,name VARCHAR(120),phone VARCHAR(30),class VARCHAR(20),status VARCHAR(30) DEFAULT 'New');
+CREATE TABLE notifications(id BIGINT AUTO_INCREMENT PRIMARY KEY,user_id BIGINT,message TEXT,created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP);
+INSERT INTO students(name,class,section,roll,guardian,phone) VALUES('Sam Marin','10th','A',12,'Mr. Marin','+92 300 0000001'),('Ayesha Khan','10th','A',2,'Mrs. Khan','+92 300 0000004');

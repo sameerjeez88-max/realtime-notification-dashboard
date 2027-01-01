@@ -1,0 +1,12 @@
+const assert=require('assert');const a=require('./index');
+assert.strictEqual(a.login('teacher','teacher@school.edu').ok,true);
+assert.throws(()=>a.login('x','a@b.com'));
+assert.strictEqual(a.attendancePercent(a.students[0]),82.1);
+assert.ok(a.markAttendance(3,false).notification.includes('Absent'));
+assert.strictEqual(a.classResults('10th').topper,'Ayesha Khan');
+assert.strictEqual(a.notificationsFor(1).length,3);
+assert.ok(a.homeworkReminder('10th')[0].includes('Mathematics'));
+assert.ok(a.examReminders()[0].includes('Exam reminder'));
+assert.strictEqual(a.addEnquiry('Parent','+92 300 111','1st').status,'New');
+assert.strictEqual(a.dashboard().students,5);
+console.log('10/10 tests pass');
