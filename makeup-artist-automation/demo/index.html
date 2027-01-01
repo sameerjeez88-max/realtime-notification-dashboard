@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Makeup Artist Automation — Live Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Georgia,'Times New Roman',serif}
+:root{--rose:#b76e79;--deep:#1c1417;--champ:#e8c39e;--ivory:#fdf8f3;--ink:#2a1d21}
+body{background:linear-gradient(165deg,#fdf8f3,#f6e8e2 55%,#eed9d2);color:var(--ink);min-height:100vh}
+.wrap{max-width:480px;margin:0 auto;padding:16px 14px 96px}
+.hero{background:linear-gradient(140deg,#120c0f,var(--deep) 45%,#4a2430);color:#f7e9e2;border-radius:28px;padding:26px 22px;box-shadow:0 20px 44px rgba(28,20,23,.4);position:relative;overflow:hidden;border:1px solid #5a3542}
+.hero:after{content:"💄";position:absolute;right:16px;top:10px;font-size:66px;opacity:.18;transform:rotate(14deg)}
+.hero h1{font-size:28px;font-weight:600;letter-spacing:.4px}.hero h1 em{color:var(--champ)}
+.hero p{opacity:.85;font-size:13.5px;margin-top:8px;line-height:1.55;font-family:system-ui,sans-serif}
+.badge{display:inline-block;background:rgba(232,195,158,.16);border:1px solid rgba(232,195,158,.5);color:var(--champ);padding:4px 11px;border-radius:999px;font-size:11px;margin-bottom:11px;font-family:system-ui,sans-serif;letter-spacing:1px}
+.card{background:#fffdfb;border-radius:22px;padding:17px;margin-top:14px;box-shadow:0 8px 26px rgba(74,36,48,.09);border:1px solid #f2e2da}
+.card h2{font-size:16.5px;margin-bottom:10px;color:#4a2430}
+label{font-size:12px;color:#9a7268;display:block;margin:10px 0 4px;font-family:system-ui,sans-serif}
+input,select{width:100%;padding:12px;border:1.5px solid #ecd8cf;border-radius:12px;font-size:14px;background:#fffaf7;font-family:system-ui,sans-serif}
+button{border:0;cursor:pointer;font-weight:700;font-family:system-ui,sans-serif}
+.btn{width:100%;padding:14px;border-radius:14px;background:linear-gradient(135deg,var(--rose),#d29aa3);color:#fff;font-size:15px;margin-top:14px;box-shadow:0 10px 22px rgba(183,110,121,.4)}
+.btn:active{transform:scale(.98)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.chip{white-space:nowrap;padding:8px 14px;border-radius:999px;background:#f7e8e2;color:#8a4a56;font-size:13px}
+.chip.on{background:var(--deep);color:var(--champ)}
+.pkg{padding:14px 0;border-bottom:1px solid #f4e4dc}.pkg:last-child{border:0}
+.pkg .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.pkg b{font-size:15.5px}.pkg small{color:#9a7268;display:block;margin-top:3px;font-family:system-ui,sans-serif;line-height:1.5}
+.price{color:var(--rose);font-weight:800;white-space:nowrap;font-family:system-ui,sans-serif}
+.pick{padding:8px 14px;border-radius:999px;background:var(--champ);color:#4a2c14;font-size:13px;margin-top:9px}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi{background:var(--ivory);border:1px solid #f2e2da;border-radius:16px;padding:14px}.kpi b{font-size:20px;color:#8a4a56;display:block;font-family:system-ui,sans-serif}.kpi span{font-size:11.5px;color:#9a7268;font-family:system-ui,sans-serif}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:11px 0;border-bottom:1px solid #f4e4dc;font-size:13.5px;font-family:system-ui,sans-serif}.row:last-child{border:0}
+.row small{color:#9a7268;display:block;margin-top:2px}
+.pill{font-size:10.5px;padding:3px 9px;border-radius:999px;background:#e9f7ee;color:#1c7a3d;font-weight:700;white-space:nowrap}
+.pill.wait{background:#fff3d6;color:#8a6500}
+.small{padding:7px 12px;border-radius:999px;background:#f7e8e2;color:#8a4a56;font-size:12px;white-space:nowrap}
+.msg{background:#eefaf0;border:1px solid #bfe8cc;border-radius:14px;padding:12px;font-size:13px;line-height:1.55;margin-top:10px;white-space:pre-wrap;font-family:system-ui,sans-serif}
+.quote{background:var(--deep);color:#f7e9e2;border-radius:16px;padding:15px;margin-top:12px;font-family:system-ui,sans-serif;font-size:13.5px;line-height:1.8}
+.quote b{color:var(--champ)}
+.toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%) translateY(20px);background:var(--deep);color:var(--champ);padding:12px 18px;border-radius:999px;font-size:13.5px;opacity:0;transition:.3s;max-width:92vw;text-align:center;z-index:9;font-family:system-ui,sans-serif}
+.toast.show{opacity:1;transform:translateX(-50%)}
+nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:min(452px,calc(100vw - 24px));background:#fffdfb;border-radius:999px;box-shadow:0 14px 34px rgba(28,20,23,.25);display:flex;padding:6px;z-index:8}
+nav button{flex:1;padding:10px 2px;border-radius:999px;background:transparent;font-size:12px;color:#9a7268}
+nav button.on{background:var(--deep);color:var(--champ)}
+.screen{display:none}.screen.on{display:block;animation:fade .35s}@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.swatches{display:flex;gap:10px;margin-top:8px}.sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.check{display:flex;gap:9px;align-items:center;font-family:system-ui,sans-serif;font-size:13.5px;padding:7px 0}
+.check input{width:auto}
+</style></head><body><div class="wrap">
+<div class="hero"><span class="badge">✦ BRIDAL GLAM AUTOMATION</span><h1 id="studioName">Rosewood <em>Makeup Studio</em></h1>
+<p>Bridal enquiries, packages, advance payment, date blocking and WhatsApp reminders — your wedding-season bookings on autopilot.</p></div>
+
+<section class="screen on" id="s-home">
+ <div class="card"><h2>🔐 Login</h2>
+  <label>Email</label><input id="email" value="artist@example.com">
+  <label>Password</label><input id="pass" type="password" value="demo1234">
+  <label>Role</label><select id="role"><option>Artist</option><option>Manager</option><option>Client</option></select>
+  <button class="btn" onclick="login()">Login to Dashboard</button><div id="loginMsg"></div></div>
+ <div class="card"><h2>📊 Wedding Season Dashboard</h2><div class="kpis" id="kpis"></div></div>
+ <div class="card"><h2>🗓️ Blocked Dates</h2><div id="blocked"></div></div>
+</section>
+
+<section class="screen" id="s-packages">
+ <div class="card"><h2>👰 Bridal & Party Packages</h2>
+  <input id="q" placeholder="Search packages…" oninput="renderPackages()">
+  <div class="chips" id="cats" style="margin-top:10px"></div><div id="packages"></div></div>
+</section>
+
+<section class="screen" id="s-enquiry">
+ <div class="card"><h2>💌 New Bridal Enquiry</h2>
+  <label>Bride / Client Name</label><input id="cName" value="Fatima Noor">
+  <label>WhatsApp Number</label><input id="cPhone" value="0301-5556677">
+  <label>Event Type</label><select id="cEvent"><option>Barat</option><option>Walima</option><option>Mehndi</option><option>Engagement</option><option>Party</option></select>
+  <label>Event Date</label><input id="cDate" type="date" value="2027-04-10">
+  <label>Venue / Location</label><input id="cVenue" value="Model Town, Lahore">
+  <label>Package</label><select id="cPkg" onchange="renderQuote()"></select>
+  <label>Add-ons</label><div id="addons"></div>
+  <label>Extra Faces (for per-person add-ons)</label><input id="cFaces" type="number" value="0" min="0" onchange="renderQuote()">
+  <div id="quoteBox"></div>
+  <button class="btn" onclick="sendEnquiry()">Send Enquiry & Quotation</button><div id="enquiryMsg"></div></div>
+</section>
+
+<section class="screen" id="s-bookings">
+ <div class="card"><h2>📋 Enquiries & Bookings</h2><div id="bookings"></div><div id="bookingMsg"></div></div>
+ <div class="card"><h2>⏰ WhatsApp Reminders</h2><div id="reminders"></div></div>
+ <div class="card"><h2>💬 Follow-ups (Unpaid Quotations)</h2><div id="followups"></div></div>
+</section>
+
+<section class="screen" id="s-settings">
+ <div class="card"><h2>🎨 Studio Branding (White-Label)</h2>
+  <label>Studio Name</label><input id="brandName" value="Rosewood Makeup Studio" oninput="applyBrand()">
+  <label>Brand Colour</label><div class="swatches">
+   <button class="sw" style="background:#b76e79" onclick="setColour('#b76e79')"></button>
+   <button class="sw" style="background:#9d2c5a" onclick="setColour('#9d2c5a')"></button>
+   <button class="sw" style="background:#c9a227" onclick="setColour('#c9a227')"></button>
+   <button class="sw" style="background:#7a4a8a" onclick="setColour('#7a4a8a')"></button>
+  </div>
+  <p style="font-size:13px;color:#9a7268;margin-top:12px;font-family:system-ui,sans-serif;line-height:1.6">Client apna logo, studio name, address aur colours settings se laga sakta hai — code change nahi karna padta. Advance rate (30%) bhi config se change hota hai.</p></div>
+</section>
+</div>
+<nav>
+ <button class="on" onclick="go('home',this)">Home</button>
+ <button onclick="go('packages',this)">Packages</button>
+ <button onclick="go('enquiry',this)">Enquiry</button>
+ <button onclick="go('bookings',this)">Bookings</button>
+ <button onclick="go('settings',this)">Settings</button>
+</nav>
+<div class="toast" id="toast"></div>
+<script>
+const packages=[
+ {id:"signature-bridal",name:"Signature Bridal",category:"Bridal",price:85000,includes:"HD / airbrush makeup · Hairstyling · Lashes · Draping · Touch-up kit"},
+ {id:"royal-bridal",name:"Royal Bridal",category:"Bridal",price:125000,includes:"Airbrush makeup · Luxury hairstyling · Premium lashes · Trial · Touch-up kit"},
+ {id:"walima-glow",name:"Walima Glow",category:"Bridal",price:65000,includes:"Soft-glam makeup · Hairstyling · Lashes · Draping"},
+ {id:"mehndi-party",name:"Mehndi Party Glam",category:"Party",price:25000,includes:"Party makeup · Hairstyling · Lashes"},
+ {id:"engagement",name:"Engagement Look",category:"Party",price:35000,includes:"Soft-glam makeup · Hairstyling · Lashes · Draping"},
+ {id:"shoot-editorial",name:"Shoot / Editorial",category:"Shoot",price:45000,includes:"Camera-ready makeup · Hairstyling · On-set touch-ups"}];
+const addOns=[
+ {id:"extra-face",name:"Extra Party Makeup (per person)",price:12000,per:true},
+ {id:"hair-only",name:"Hairstyling Only (per person)",price:6000,per:true},
+ {id:"trial",name:"Bridal Trial Session",price:15000},
+ {id:"travel",name:"Outstation Travel",price:20000}];
+let enquiries=[
+ {id:"MUA-2027-1001",client:"Areeba Shah",phone:"0300-1234567",eventType:"Barat",eventDate:"2027-02-14",venue:"DHA Phase 6, Lahore",packageId:"royal-bridal",total:149000,advanceDue:44700,advancePaid:44700,status:"date-blocked"},
+ {id:"MUA-2027-1002",client:"Mahnoor Ali",phone:"0321-7654321",eventType:"Walima",eventDate:"2027-02-20",venue:"Gulberg, Lahore",packageId:"walima-glow",total:65000,advanceDue:19500,advancePaid:0,status:"quotation-sent"},
+ {id:"MUA-2027-1003",client:"Zainab Tariq",phone:"0333-9876543",eventType:"Mehndi",eventDate:"2027-03-05",venue:"Bahria Town, Lahore",packageId:"mehndi-party",total:31000,advanceDue:9300,advancePaid:9300,status:"date-blocked"}];
+let seq=1004,cat="";
+const rs=n=>"Rs "+n.toLocaleString();
+const pkg=id=>packages.find(p=>p.id===id);
+function toast(t){const el=document.getElementById('toast');el.textContent=t;el.classList.add('show');setTimeout(()=>el.classList.remove('show'),2600);}
+function go(s,btn){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('on'));document.getElementById('s-'+s).classList.add('on');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('on'));btn.classList.add('on');window.scrollTo({top:0,behavior:'smooth'});}
+function login(){document.getElementById('loginMsg').innerHTML='<div class="msg">✅ Welcome! Logged in as '+document.getElementById('role').value+' ('+document.getElementById('email').value+')</div>';toast('Login successful');}
+function renderKpis(){
+ const active=enquiries.filter(e=>e.status!=="cancelled");
+ const k=[["Enquiries",active.length],["Dates Blocked",enquiries.filter(e=>e.status==="date-blocked").length],
+ ["Advance Collected",rs(active.reduce((a,e)=>a+e.advancePaid,0))],["Balance Due",rs(active.filter(e=>e.status==="date-blocked").reduce((a,e)=>a+e.total-e.advancePaid,0))]];
+ document.getElementById('kpis').innerHTML=k.map(x=>'<div class="kpi"><b>'+x[1]+'</b><span>'+x[0]+'</span></div>').join('');
+ const blocked=enquiries.filter(e=>e.status==="date-blocked");
+ document.getElementById('blocked').innerHTML=blocked.length?blocked.map(e=>'<div class="row"><div><b>'+e.eventDate+'</b><small>'+e.client+' · '+e.eventType+' · '+e.venue+'</small></div><span class="pill">BLOCKED</span></div>').join(''):'<p style="font-family:system-ui;font-size:13px;color:#9a7268">No dates blocked yet.</p>';
+}
+function renderCats(){
+ const cats=["","Bridal","Party","Shoot"];
+ document.getElementById('cats').innerHTML=cats.map(c=>'<button class="chip '+(cat===c?'on':'')+'" onclick="cat=\''+c+'\';renderCats();renderPackages()">'+(c||"All")+'</button>').join('');
+}
+function renderPackages(){
+ const q=document.getElementById('q').value.toLowerCase();
+ const list=packages.filter(p=>(!cat||p.category===cat)&&p.name.toLowerCase().includes(q));
+ document.getElementById('packages').innerHTML=list.map(p=>'<div class="pkg"><div class="top"><b>'+p.name+'</b><span class="price">'+rs(p.price)+'</span></div><small>'+p.includes+'</small><button class="pick" onclick="pickPackage(\''+p.id+'\')">Enquire for this package</button></div>').join('')||'<p style="font-family:system-ui;font-size:13px;color:#9a7268;padding:10px 0">No packages found.</p>';
+}
+function pickPackage(id){document.getElementById('cPkg').value=id;renderQuote();go('enquiry',document.querySelectorAll('nav button')[2]);}
+function selectedAddOns(){return addOns.filter(a=>document.getElementById('ao-'+a.id).checked);}
+function quote(){
+ const base=pkg(document.getElementById('cPkg').value).price;
+ const faces=Math.max(1,+document.getElementById('cFaces').value||0);
+ const extras=selectedAddOns().reduce((a,x)=>a+x.price*(x.per?faces:1),0);
+ const total=base+extras,advance=Math.round(total*0.30);
+ return{base,extras,total,advance,balance:total-advance};
+}
+function renderQuote(){
+ const q=quote();
+ document.getElementById('quoteBox').innerHTML='<div class="quote">Package: <b>'+rs(q.base)+'</b>'+(q.extras?'<br>Add-ons: <b>'+rs(q.extras)+'</b>':'')+'<br>Total: <b>'+rs(q.total)+'</b><br>Advance to block date (30%): <b>'+rs(q.advance)+'</b><br>Balance on event day: <b>'+rs(q.balance)+'</b></div>';
+}
+function isBlocked(date,except){return enquiries.some(e=>e.eventDate===date&&e.status==="date-blocked"&&e.id!==except);}
+function sendEnquiry(){
+ const client=document.getElementById('cName').value.trim(),phone=document.getElementById('cPhone').value.trim(),
+ eventType=document.getElementById('cEvent').value,eventDate=document.getElementById('cDate').value,
+ venue=document.getElementById('cVenue').value.trim(),packageId=document.getElementById('cPkg').value;
+ if(!client||!phone||!eventDate||!venue)return toast('Name, phone, date aur location required hai');
+ if(isBlocked(eventDate))return toast('⚠️ Ye date already blocked hai kisi aur bride ke liye');
+ if(enquiries.some(e=>e.phone===phone&&e.eventDate===eventDate&&e.status!=="cancelled"))return toast('⚠️ Duplicate enquiry — is number se ye date pehle se hai');
+ const q=quote();
+ const e={id:'MUA-2027-'+(seq++),client,phone,eventType,eventDate,venue,packageId,total:q.total,advanceDue:q.advance,advancePaid:0,status:"quotation-sent"};
+ enquiries.push(e);renderAll();
+ document.getElementById('enquiryMsg').innerHTML='<div class="msg">📲 WhatsApp quotation sent:\nAssalam-o-Alaikum '+client+'! Thank you for your '+eventType+' enquiry for '+eventDate+' at '+venue+'. Package: '+pkg(packageId).name+'. Total: '+rs(q.total)+'. To block your date, please pay 30% advance ('+rs(q.advance)+'). Date is confirmed only after advance payment. Ref: '+e.id+'</div>';
+ toast('Enquiry saved — quotation sent');
+}
+function payAdvance(id){
+ const e=enquiries.find(x=>x.id===id);
+ if(isBlocked(e.eventDate,e.id))return toast('⚠️ Date already blocked for another bride');
+ e.advancePaid=e.advanceDue;e.status="date-blocked";renderAll();
+ document.getElementById('bookingMsg').innerHTML='<div class="msg">📲 WhatsApp confirmation sent:\nDear '+e.client+', your '+e.eventType+' date '+e.eventDate+' at '+e.venue+' is BLOCKED. Advance received: '+rs(e.advancePaid)+'. Balance '+rs(e.total-e.advancePaid)+' payable on the event day. Ref: '+e.id+'</div>';
+ toast('Advance received — date blocked ✅');
+}
+function addDays(d,n){const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+n);return x.toISOString().slice(0,10);}
+function renderBookings(){
+ document.getElementById('bookings').innerHTML=enquiries.map(e=>'<div class="row"><div><b>'+e.client+'</b> · '+e.eventType+'<small>'+e.eventDate+' · '+e.venue+' · '+pkg(e.packageId).name+'<br>Total '+rs(e.total)+' · Advance '+rs(e.advancePaid)+' / '+rs(e.advanceDue)+'</small></div>'+
+ (e.status==="date-blocked"?'<span class="pill">DATE BLOCKED</span>':'<button class="small" onclick="payAdvance(\''+e.id+'\')">Pay Advance</button>')+'</div>').join('');
+ const rems=enquiries.filter(e=>e.status==="date-blocked").flatMap(e=>[
+  {when:addDays(e.eventDate,-7),text:e.client+' — 7-day reminder ('+e.eventType+', '+e.eventDate+')'},
+  {when:addDays(e.eventDate,-1),text:e.client+' — 1-day reminder, balance '+rs(e.total-e.advancePaid)}]).sort((a,b)=>a.when.localeCompare(b.when));
+ document.getElementById('reminders').innerHTML=rems.map(r=>'<div class="row"><div><b>'+r.when+'</b><small>'+r.text+'</small></div><span class="pill">WhatsApp</span></div>').join('')||'<p style="font-family:system-ui;font-size:13px;color:#9a7268">No reminders yet.</p>';
+ const fu=enquiries.filter(e=>e.status==="quotation-sent");
+ document.getElementById('followups').innerHTML=fu.map(e=>'<div class="row"><div><b>'+e.client+'</b><small>'+e.eventType+' · '+e.eventDate+' · advance '+rs(e.advanceDue)+' pending</small></div><span class="pill wait">FOLLOW-UP</span></div>').join('')||'<p style="font-family:system-ui;font-size:13px;color:#9a7268">Sab quotations paid hain 🎉</p>';
+}
+function applyBrand(){const n=document.getElementById('brandName').value||'Makeup Studio';document.getElementById('studioName').innerHTML=n.replace(/(\S+)$/,'<em>$1</em>');}
+function setColour(c){document.documentElement.style.setProperty('--rose',c);toast('Brand colour updated');}
+function renderAll(){renderKpis();renderBookings();}
+document.getElementById('cPkg').innerHTML=packages.map(p=>'<option value="'+p.id+'">'+p.name+' — '+rs(p.price)+'</option>').join('');
+document.getElementById('addons').innerHTML=addOns.map(a=>'<label class="check"><input type="checkbox" id="ao-'+a.id+'" onchange="renderQuote()"> '+a.name+' — '+rs(a.price)+'</label>').join('');
+renderCats();renderPackages();renderQuote();renderAll();
+</script></body></html>

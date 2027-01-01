@@ -1,0 +1,12 @@
+{
+  "studioName": "Rosewood Makeup Studio",
+  "logo": "assets/logo.png",
+  "address": "Your studio address, City",
+  "phone": "+92 300 0000000",
+  "whatsapp": "+92 300 0000000",
+  "email": "bookings@yourstudio.com",
+  "currency": "PKR",
+  "advanceRate": 0.30,
+  "primaryColour": "#b76e79",
+  "secondaryColour": "#e8c39e"
+}

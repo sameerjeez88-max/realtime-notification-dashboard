@@ -1,0 +1,8 @@
+{
+  "name": "makeup-artist-automation",
+  "version": "1.0.0",
+  "description": "Makeup artist automation app with bridal enquiries, packages, advance payment, date blocking and WhatsApp reminders",
+  "scripts": {
+    "test": "node src/index.test.js"
+  }
+}
