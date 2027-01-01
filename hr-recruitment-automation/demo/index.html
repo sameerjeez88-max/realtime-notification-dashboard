@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HR Recruitment Automation — Live Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+:root{--brand:#6d28d9;--brand2:#0891b2;--ink:#17122b;--mut:#6b7280;--bg:#f4f2fb;--card:#fff}
+body{background:var(--bg);color:var(--ink);overflow-x:hidden}
+.wrap{max-width:480px;margin:0 auto;padding:16px 16px 110px}
+.hero{background:linear-gradient(135deg,#4c1d95,#6d28d9 45%,#0891b2);color:#fff;border-radius:28px;padding:24px;box-shadow:0 18px 40px rgba(76,29,149,.35);animation:rise .6s ease both}
+.hero small{letter-spacing:.18em;text-transform:uppercase;opacity:.85;font-size:11px}
+.hero h1{font-size:28px;line-height:1.15;margin:8px 0}
+.hero p{opacity:.92;font-size:14px;line-height:1.5}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0}
+.kpi{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 8px 24px rgba(23,18,43,.07);min-width:0}
+.kpi b{font-size:22px;color:var(--brand);display:block}.kpi span{font-size:11px;color:var(--mut)}
+.card{background:var(--card);border-radius:20px;padding:16px;margin:12px 0;box-shadow:0 8px 24px rgba(23,18,43,.07);animation:rise .5s ease both}
+.card h3{font-size:16px;margin-bottom:6px}.mut{color:var(--mut);font-size:13px;line-height:1.5}
+input,select{width:100%;padding:12px 14px;border:1px solid #e5e0f5;border-radius:14px;margin:6px 0;font-size:14px;background:#fff;max-width:100%}
+.btn{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border:0;padding:12px 16px;border-radius:14px;font-weight:700;cursor:pointer;width:100%;margin-top:8px;transition:transform .15s}
+.btn:active{transform:scale(.98)}.btn.ghost{background:#efeafd;color:var(--brand)}
+.row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px 0}.chip{border:1px solid #ddd6fe;background:#fff;padding:8px 14px;border-radius:999px;font-size:13px;cursor:pointer;white-space:nowrap}.chip.on{background:var(--brand);color:#fff}
+.cand{display:flex;gap:12px;align-items:flex-start}.ava{width:48px;height:48px;border-radius:16px;background:linear-gradient(135deg,#ddd6fe,#a5f3fc);display:grid;place-items:center;font-weight:800;color:var(--brand);flex:0 0 auto}
+.badge{display:inline-block;background:#ecfeff;color:#0e7490;border-radius:999px;padding:3px 9px;font-size:11px;font-weight:700;margin:2px 2px 0 0}
+.score{margin-left:auto;text-align:center}.score b{font-size:20px;color:var(--brand);display:block}.score span{font-size:10px;color:var(--mut)}
+.bar{height:8px;background:#ede9fe;border-radius:99px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--brand),var(--brand2));border-radius:99px;transition:width .6s}
+.screen{display:none}.screen.on{display:block;animation:rise .4s ease both}
+nav{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;width:calc(100vw - 24px);max-width:456px;background:rgba(23,18,43,.94);backdrop-filter:blur(10px);border-radius:22px;display:flex;padding:8px;gap:4px;z-index:5}
+nav button{flex:1;background:transparent;color:#c4b5fd;border:0;padding:10px 2px;border-radius:16px;font-size:11px;font-weight:700;cursor:pointer;min-width:0}
+nav button.on{background:#fff;color:var(--brand)}
+#toast{position:fixed;left:50%;transform:translate(-50%,20px);bottom:92px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;font-size:13px;opacity:0;pointer-events:none;transition:.3s;max-width:calc(100vw - 32px);text-align:center;z-index:9}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+label{font-size:12px;font-weight:700;color:var(--mut)}
+.task{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f1eefc;font-size:14px}
+.swatches{display:flex;gap:10px}.sw{width:38px;height:38px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.2);cursor:pointer}
+h2{font-size:20px;margin:18px 0 4px}
+</style></head><body>
+<div class="wrap">
+<section class="screen on" id="s-login">
+ <div class="hero"><small>FastekDot • HR Suite</small><h1 id="brandName">HR Recruitment Automation</h1>
+ <p>Candidates, resumes, shortlisting, interview slots, reminders, documents, offers and onboarding — one premium pipeline. Demo data, fully functional.</p></div>
+ <div class="card"><h3>HR Login</h3><p class="mut">Demo login pre-filled hai. Role select karke sign in karein.</p>
+ <label>Email</label><input id="email" value="hr@example.com">
+ <label>Password</label><input type="password" value="demo1234">
+ <label>Role</label><select id="role"><option value="hr">HR Manager</option><option value="manager">Hiring Manager</option></select>
+ <button class="btn" onclick="doLogin()">Sign In → Dashboard</button></div>
+</section>
+
+<section class="screen" id="s-home">
+ <div class="hero"><small>Welcome back</small><h1>Hiring Pipeline</h1><p id="heroSub">4 open jobs • 6 candidates • reminders auto-sent on WhatsApp / Email (demo).</p></div>
+ <div class="kpis"><div class="kpi"><b id="kJobs">4</b><span>Open Jobs</span></div><div class="kpi"><b id="kCand">6</b><span>Candidates</span></div><div class="kpi"><b id="kScore">82</b><span>Avg Score</span></div></div>
+ <h2>Open Positions</h2><div id="jobs"></div>
+ <h2>Pipeline Stages</h2><div class="card" id="pipeline"></div>
+</section>
+
+<section class="screen" id="s-candidates">
+ <h2>Candidates & Resumes</h2><p class="mut">Search, filter, shortlist — resume file har candidate ke sath.</p>
+ <input id="search" placeholder="Search name, role or skill…" oninput="renderCands()">
+ <div class="chips" id="stageChips"></div>
+ <div id="cands"></div>
+</section>
+
+<section class="screen" id="s-interviews">
+ <h2>Interview Slots</h2><p class="mut">Slot book karein — double-booking protection aur auto reminder ke sath.</p>
+ <div class="card"><label>Candidate</label><select id="ivCand"></select>
+ <div class="row"><div><label>Date</label><input type="date" id="ivDate" value="2027-01-05"></div>
+ <div><label>Time</label><select id="ivTime"><option>10:00</option><option selected>11:00</option><option>12:00</option><option>15:00</option></select></div></div>
+ <label>Mode</label><select id="ivMode"><option>Video call</option><option>Onsite</option><option>Phone</option></select>
+ <button class="btn" onclick="bookInterview()">Schedule Interview + Send Reminder</button></div>
+ <div id="ivList"></div>
+</section>
+
+<section class="screen" id="s-onboarding">
+ <h2>Documents, Offer & Onboarding</h2><p class="mut">Document checklist, offer letter aur joining tasks track karein.</p>
+ <div class="card"><label>Candidate</label><select id="obCand" onchange="renderOnboarding()"></select>
+ <div id="docList"></div>
+ <div class="row"><button class="btn ghost" onclick="sendOffer()">Send Offer</button>
+ <button class="btn" onclick="startOnboarding()">Start Onboarding</button></div></div>
+ <div class="card"><h3>Onboarding Progress</h3><div class="bar"><i id="obBar" style="width:0%"></i></div><div id="taskList"><p class="mut">Candidate select karke onboarding start karein.</p></div></div>
+</section>
+
+<section class="screen" id="s-settings">
+ <h2>Settings & Branding</h2><p class="mut">White-label: company apna naam, logo aur colour bina code change ke laga sakti hai.</p>
+ <div class="card"><label>Company Name</label><input id="company" value="HR Recruitment Automation" oninput="document.getElementById('brandName').textContent=this.value">
+ <label>Brand Colour</label><div class="swatches">
+ <div class="sw" style="background:#6d28d9" onclick="setBrand('#6d28d9')"></div>
+ <div class="sw" style="background:#0f766e" onclick="setBrand('#0f766e')"></div>
+ <div class="sw" style="background:#b91c1c" onclick="setBrand('#b91c1c')"></div>
+ <div class="sw" style="background:#1d4ed8" onclick="setBrand('#1d4ed8')"></div></div>
+ <button class="btn" onclick="toast('Branding saved (demo) ✓')">Save Branding</button></div>
+ <div class="card"><h3>Install / Setup</h3><p class="mut">Database schema + dummy data <b>database/schema.sql</b> mein hai, setup guide <b>docs/SETUP.md</b> mein. Import karein, branding set karein, ready.</p></div>
+</section>
+</div>
+
+<nav id="tabs" style="display:none">
+<button data-s="home" class="on" onclick="go('home',this)">🏠<br>Home</button>
+<button data-s="candidates" onclick="go('candidates',this)">👥<br>Candidates</button>
+<button data-s="interviews" onclick="go('interviews',this)">🎤<br>Interviews</button>
+<button data-s="onboarding" onclick="go('onboarding',this)">📋<br>Onboarding</button>
+<button data-s="settings" onclick="go('settings',this)">⚙️<br>Settings</button>
+</nav>
+<div id="toast"></div>
+<script>
+const jobs=[["JOB-101","Senior Laravel Developer","Engineering • Remote","PKR 350k-450k",2],["JOB-102","React Frontend Developer","Engineering • Hybrid","PKR 250k-350k",1],["JOB-103","UI/UX Designer","Design • Remote","PKR 200k-300k",1],["JOB-104","HR Executive","People • Onsite","PKR 120k-180k",1]];
+let cands=[
+{id:"CAN-1001",name:"Ayesha Khan",role:"Senior Laravel Developer",exp:6,skills:["Laravel","MySQL","REST API"],resume:"ayesha-khan-resume.pdf",score:92,stage:"shortlisted",docs:{CV:1,CNIC:1,Degree:1,"Experience Letter":0}},
+{id:"CAN-1002",name:"Bilal Ahmed",role:"React Frontend Developer",exp:4,skills:["React","TypeScript","Tailwind"],resume:"bilal-ahmed-resume.pdf",score:88,stage:"interview",docs:{CV:1,CNIC:1,Degree:0,"Experience Letter":0}},
+{id:"CAN-1003",name:"Fatima Noor",role:"UI/UX Designer",exp:5,skills:["Figma","UX Research"],resume:"fatima-noor-portfolio.pdf",score:90,stage:"shortlisted",docs:{CV:1,CNIC:0,Degree:1,"Experience Letter":1}},
+{id:"CAN-1004",name:"Usman Ali",role:"Senior Laravel Developer",exp:3,skills:["PHP","Laravel","Vue"],resume:"usman-ali-resume.pdf",score:74,stage:"applied",docs:{CV:1,CNIC:0,Degree:0,"Experience Letter":0}},
+{id:"CAN-1005",name:"Hira Shahid",role:"HR Executive",exp:3,skills:["Recruitment","Onboarding"],resume:"hira-shahid-resume.pdf",score:85,stage:"offer",docs:{CV:1,CNIC:1,Degree:1,"Experience Letter":1}},
+{id:"CAN-1006",name:"Ali Raza",role:"React Frontend Developer",exp:2,skills:["React","JavaScript"],resume:"ali-raza-resume.pdf",score:68,stage:"applied",docs:{CV:1,CNIC:1,Degree:0,"Experience Letter":0}}];
+let interviews=[],stageFilter="All",offers={},onb={};
+const $=id=>document.getElementById(id);
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
+function go(s,btn){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("on"));$("s-"+s).classList.add("on");document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.s===s));window.scrollTo({top:0,behavior:"smooth"})}
+function doLogin(){const role=$("role").value,email=$("email").value.trim();
+ if(!((email==="hr@example.com"&&role==="hr")||(email==="manager@example.com"&&role==="manager"))){toast("Demo login: hr@example.com / HR Manager");return}
+ $("tabs").style.display="flex";go("home");toast("Welcome, Demo HR Manager ✓")}
+function renderJobs(){$("jobs").innerHTML=jobs.map(j=>`<div class="card"><h3>${j[1]}</h3><p class="mut">${j[2]} • ${j[4]} opening(s)</p><span class="badge">${j[3]}</span><span class="badge">${j[0]}</span></div>`).join("");
+ const stages=["applied","shortlisted","interview","offer","hired"];
+ $("pipeline").innerHTML=stages.map(s=>{const n=cands.filter(c=>c.stage===s).length;return`<p class="mut" style="text-transform:capitalize"><b>${s}</b> — ${n} candidate(s)</p><div class="bar"><i style="width:${n/cands.length*100}%"></i></div>`}).join("")}
+function renderChips(){const stages=["All","applied","shortlisted","interview","offer","hired"];
+ $("stageChips").innerHTML=stages.map(s=>`<button class="chip ${stageFilter===s?"on":""}" onclick="stageFilter='${s}';renderChips();renderCands()">${s}</button>`).join("")}
+function renderCands(){const q=($("search").value||"").toLowerCase();
+ const list=cands.filter(c=>(stageFilter==="All"||c.stage===stageFilter)&&(!q||(c.name+" "+c.role+" "+c.skills.join(" ")).toLowerCase().includes(q)));
+ $("cands").innerHTML=list.length?list.map(c=>`<div class="card"><div class="cand"><div class="ava">${c.name.split(" ").map(x=>x[0]).join("")}</div>
+ <div style="min-width:0"><h3>${c.name}</h3><p class="mut">${c.role} • ${c.exp} yrs</p><p class="mut">📄 ${c.resume}</p>
+ ${c.skills.map(s=>`<span class="badge">${s}</span>`).join("")}<span class="badge" style="text-transform:capitalize">${c.stage}</span></div>
+ <div class="score"><b>${c.score}</b><span>MATCH</span></div></div>
+ <div class="bar"><i style="width:${c.score}%"></i></div>
+ <button class="btn ${c.stage==="applied"?"":"ghost"}" onclick="shortlist('${c.id}')">${c.stage==="applied"?"⭐ Shortlist Candidate":"✓ "+c.stage}</button></div>`).join("")
+ :`<div class="card"><p class="mut">Koi candidate nahi mila.</p></div>`;renderJobs()}
+function shortlist(id){const c=cands.find(x=>x.id===id);if(c.stage!=="applied"){toast(c.name+" already "+c.stage);return}
+ c.stage="shortlisted";renderCands();toast(c.name+" shortlisted ✓ Notification sent (demo)")}
+function fillSelects(){const opts=cands.map(c=>`<option value="${c.id}">${c.name} — ${c.role}</option>`).join("");$("ivCand").innerHTML=opts;$("obCand").innerHTML=opts}
+function bookInterview(){const id=$("ivCand").value,date=$("ivDate").value,time=$("ivTime").value,mode=$("ivMode").value;
+ if(interviews.some(i=>i.date===date&&i.time===time)){toast("⚠️ Slot already booked — doosra time choose karein");return}
+ const c=cands.find(x=>x.id===id);const ref="INT-2027-"+(4001+interviews.length);
+ interviews.push({ref,id,date,time,mode});c.stage="interview";renderCands();renderInterviews();
+ toast("Interview "+ref+" booked ✓ Reminder sent to "+c.name)}
+function renderInterviews(){$("ivList").innerHTML=interviews.length?interviews.map(i=>{const c=cands.find(x=>x.id===i.id);
+ return`<div class="card"><h3>🎤 ${c.name}</h3><p class="mut">${i.ref} • ${i.date} at ${i.time} • ${i.mode}</p><span class="badge">Reminder sent ✓</span></div>`}).join("")
+ :`<div class="card"><p class="mut">Abhi koi interview schedule nahi.</p></div>`}
+function renderOnboarding(){const c=cands.find(x=>x.id===$("obCand").value);if(!c)return;
+ $("docList").innerHTML=Object.entries(c.docs).map(([k,v])=>`<div class="task"><input type="checkbox" style="width:auto" ${v?"checked":""} onchange="toggleDoc('${c.id}','${k}',this.checked)"><span>${k}</span><span class="badge" style="margin-left:auto">${v?"Received":"Pending"}</span></div>`).join("");
+ const tasks=onb[c.id];if(tasks){const done=tasks.filter(t=>t.done).length;$("obBar").style.width=(done/tasks.length*100)+"%";
+ $("taskList").innerHTML=tasks.map((t,i)=>`<div class="task"><input type="checkbox" style="width:auto" ${t.done?"checked":""} onchange="toggleTask('${c.id}',${i},this.checked)"><span>${t.title}</span></div>`).join("")}
+ else{$("obBar").style.width="0%";$("taskList").innerHTML=`<p class="mut">${c.name} ki onboarding abhi start nahi.</p>`}}
+function toggleDoc(id,k,v){cands.find(x=>x.id===id).docs[k]=v?1:0;renderOnboarding();toast(k+(v?" received ✓":" pending"))}
+function sendOffer(){const id=$("obCand").value,c=cands.find(x=>x.id===id);
+ if(offers[id]){toast("Offer already sent to "+c.name);return}
+ offers[id]="OFF-2027-"+(5001+Object.keys(offers).length);c.stage="offer";renderCands();
+ toast("Offer "+offers[id]+" sent to "+c.name+" ✓")}
+function startOnboarding(){const id=$("obCand").value,c=cands.find(x=>x.id===id);
+ if(onb[id]){toast("Onboarding already started");return}
+ onb[id]=["Offer letter signed","CNIC & documents verified","Laptop / accounts setup","Team introduction","First-week training plan"].map((title,i)=>({title,done:i===0}));
+ c.stage="hired";renderCands();renderOnboarding();toast(c.name+" onboarding started ✓")}
+function toggleTask(id,i,v){onb[id][i].done=v;renderOnboarding()}
+function setBrand(c){document.documentElement.style.setProperty("--brand",c);toast("Brand colour updated ✓")}
+renderJobs();renderChips();renderCands();fillSelects();renderInterviews();renderOnboarding();
+</script></body></html>

@@ -1,0 +1,6 @@
+{
+  "name": "hr-recruitment-automation",
+  "version": "1.0.0",
+  "description": "HR recruitment automation app with candidates, resumes, shortlisting, interview slots, reminders, documents, offers and onboarding",
+  "scripts": { "test": "node src/index.test.js" }
+}
