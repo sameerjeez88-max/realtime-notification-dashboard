@@ -1,0 +1,146 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jan Seva Kendra Automation — Live Demo</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,sans-serif}
+body{background:linear-gradient(160deg,#0b1e3a,#123a2a 55%,#3a2405);min-height:100vh;display:flex;justify-content:center;padding:18px;color:#10233f}
+.phone{width:min(430px,100%);background:#f7f5ef;border-radius:34px;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,.5);display:flex;flex-direction:column;min-height:calc(100vh - 36px)}
+.hero{background:linear-gradient(135deg,#f97316,#f59e0b 45%,#16a34a);color:#fff;padding:26px 22px 20px}
+.hero h1{font-size:26px;letter-spacing:-.5px}.hero p{opacity:.92;font-size:13px;margin-top:4px}
+.badge{display:inline-block;background:rgba(255,255,255,.22);padding:4px 10px;border-radius:99px;font-size:11px;font-weight:700;margin-bottom:10px}
+main{flex:1;padding:18px;overflow:auto}
+.screen{display:none;animation:fade .35s ease}.screen.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+.card{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 6px 20px rgba(16,35,63,.07)}
+.kpis{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border-radius:16px;padding:12px;text-align:center;box-shadow:0 6px 20px rgba(16,35,63,.07)}
+.kpi b{font-size:20px;display:block;color:#ea580c}.kpi span{font-size:11px;color:#64748b}
+label{font-size:12px;font-weight:700;color:#475569;display:block;margin:10px 0 5px}
+input,select{width:100%;padding:12px;border:1.5px solid #e2e8f0;border-radius:12px;font-size:14px;background:#fff}
+.btn{width:100%;padding:14px;border:0;border-radius:14px;background:linear-gradient(135deg,#f97316,#16a34a);color:#fff;font-weight:800;font-size:15px;cursor:pointer;margin-top:14px}
+.btn:active{transform:scale(.98)}
+.chips{display:flex;gap:8px;overflow:auto;padding-bottom:10px}
+.chip{white-space:nowrap;padding:8px 14px;border-radius:99px;border:1.5px solid #e2e8f0;background:#fff;font-weight:700;font-size:12px;cursor:pointer}
+.chip.on{background:#10233f;color:#fff;border-color:#10233f}
+.svc{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.svc h3{font-size:15px}.svc p{font-size:12px;color:#64748b;margin-top:2px}
+.fee{text-align:right}.fee b{color:#16a34a}.fee span{display:block;font-size:11px;color:#94a3b8}
+.doc{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:14px}
+.doc input{width:auto;accent-color:#16a34a;transform:scale(1.3)}
+.timeline{margin-top:8px}.step{display:flex;gap:12px;padding:8px 0;font-size:14px;color:#94a3b8}
+.dot{width:22px;height:22px;border-radius:50%;background:#e2e8f0;display:grid;place-items:center;font-size:11px;color:#fff;flex:none}
+.step.done{color:#10233f;font-weight:700}.step.done .dot{background:#16a34a}
+.bar{height:10px;background:#e2e8f0;border-radius:99px;overflow:hidden;margin:10px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#f97316,#16a34a);border-radius:99px;transition:width .6s}
+.msg{background:#dcfce7;border:1px solid #86efac;padding:12px;border-radius:14px;font-size:13px;margin-top:12px;display:none}
+nav{display:flex;background:#fff;border-top:1px solid #e2e8f0;padding:8px}
+nav button{flex:1;border:0;background:none;padding:8px 2px;font-size:11px;font-weight:700;color:#94a3b8;cursor:pointer;border-radius:12px}
+nav button.on{color:#ea580c;background:#fff7ed}
+h2{font-size:19px;margin-bottom:12px}.muted{font-size:12px;color:#64748b}
+.swatch{display:inline-block;width:34px;height:34px;border-radius:50%;margin-right:8px;cursor:pointer;border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+</style></head><body>
+<div class="phone">
+<header class="hero" id="hero"><span class="badge">DEMO DATA • ENGLISH</span><h1 id="brand">Jan Seva Kendra</h1><p>Certificates • PAN Card • Schemes • Status Tracking</p></header>
+<main>
+<section class="screen active" id="s-login"><div class="card"><h2>Welcome back</h2><p class="muted">Operator / citizen login (demo pre-filled).</p>
+<label>Email</label><input id="email" value="operator@example.com">
+<label>Role</label><select id="role"><option value="operator">Kendra Operator</option><option value="citizen">Citizen</option></select>
+<button class="btn" onclick="login()">Login to Dashboard</button><div class="msg" id="loginMsg"></div></div></section>
+
+<section class="screen" id="s-home"><h2>Namaste, Operator</h2>
+<div class="kpis"><div class="kpi"><b id="kApps">3</b><span>Applications</span></div><div class="kpi"><b>1</b><span>Ready</span></div><div class="kpi"><b>₹187</b><span>Collected</span></div></div>
+<div class="card"><h3>Today at the Kendra</h3><p class="muted" style="margin-top:6px">• Ayushman Card for Sunita Devi is ready for collection<br>• PM-KISAN application under review<br>• 12 services and 6 schemes available</p></div>
+<button class="btn" onclick="go('services')">Browse All Services</button></section>
+
+<section class="screen" id="s-services"><h2>Services</h2>
+<input id="search" placeholder="Search certificate, PAN, ration..." oninput="renderServices()">
+<div class="chips" id="chips" style="margin-top:12px"></div><div id="serviceList"></div></section>
+
+<section class="screen" id="s-apply"><h2 id="applyTitle">Apply</h2><div class="card">
+<label>Citizen name</label><input id="citizen" value="Priya Sharma">
+<label>Mobile (WhatsApp)</label><input id="phone" value="+91 98765 44444">
+<p class="muted" style="margin-top:12px"><b>Document checklist</b> — tick what the citizen has brought:</p>
+<div id="docs"></div>
+<button class="btn" onclick="submitApp()">Submit Application</button><div class="msg" id="applyMsg"></div></div></section>
+
+<section class="screen" id="s-track"><h2>Track Application</h2><div class="card">
+<label>Reference number</label><input id="ref" value="JSK-2027-7002">
+<button class="btn" onclick="track()">Track Status</button>
+<div id="trackOut"></div></div></section>
+
+<section class="screen" id="s-schemes"><h2>Scheme Eligibility</h2><div class="card">
+<label>Age</label><input id="age" type="number" value="42">
+<label>Annual income (Rs)</label><input id="income" type="number" value="180000">
+<label>Occupation</label><select id="occ"><option>Farmer</option><option>Homemaker</option><option>Shopkeeper</option><option>Teacher</option></select>
+<button class="btn" onclick="eligibility()">Check Eligible Schemes</button>
+<div id="schemeOut" style="margin-top:12px"></div></div></section>
+
+<section class="screen" id="s-settings"><h2>Settings &amp; Branding</h2><div class="card">
+<label>Kendra name</label><input id="brandName" value="Jan Seva Kendra" oninput="document.getElementById('brand').textContent=this.value">
+<label>Brand colour</label>
+<span class="swatch" style="background:linear-gradient(135deg,#f97316,#16a34a)" onclick="theme('linear-gradient(135deg,#f97316,#f59e0b 45%,#16a34a)')"></span>
+<span class="swatch" style="background:linear-gradient(135deg,#1d4ed8,#06b6d4)" onclick="theme('linear-gradient(135deg,#1d4ed8,#06b6d4)')"></span>
+<span class="swatch" style="background:linear-gradient(135deg,#7c3aed,#db2777)" onclick="theme('linear-gradient(135deg,#7c3aed,#db2777)')"></span>
+<p class="muted" style="margin-top:12px">White-label: a buyer can set their own Kendra name, logo, address, WhatsApp number and colours from settings — no code changes.</p></div></section>
+</main>
+<nav id="nav" style="display:none">
+<button data-s="home" class="on" onclick="go('home')">Home</button>
+<button data-s="services" onclick="go('services')">Services</button>
+<button data-s="track" onclick="go('track')">Track</button>
+<button data-s="schemes" onclick="go('schemes')">Schemes</button>
+<button data-s="settings" onclick="go('settings')">Settings</button>
+</nav></div>
+<script>
+const services=[
+["Birth Certificate","Certificates",50,7,["Hospital birth record","Parents' Aadhaar","Address proof"]],
+["Income Certificate","Certificates",60,10,["Aadhaar card","Ration card","Salary slip / self-declaration","Address proof"]],
+["Caste Certificate","Certificates",60,15,["Aadhaar card","Father's caste certificate","School leaving certificate","Address proof"]],
+["Domicile Certificate","Certificates",80,15,["Aadhaar card","Birth certificate","Address proof (10 years)","Passport photo"]],
+["PAN Card — New","PAN & ID",107,12,["Aadhaar card","Passport photo","Signature"]],
+["PAN Card — Correction","PAN & ID",107,12,["Existing PAN copy","Aadhaar card","Proof of correction"]],
+["Voter ID Registration","PAN & ID",0,20,["Aadhaar card","Age proof","Address proof","Passport photo"]],
+["Ayushman Card","Health & Ration",30,3,["Aadhaar card","Ration card","Mobile number"]],
+["Ration Card — New","Health & Ration",40,21,["Aadhaar of all members","Income certificate","Address proof","Family photo"]],
+["Driving Licence — Learner","Licence & Travel",350,5,["Aadhaar card","Age proof","Address proof","Passport photo"]],
+["Passport Appointment","Licence & Travel",1500,7,["Aadhaar card","Birth certificate","Address proof"]],
+["PM-KISAN Registration","Schemes",50,10,["Aadhaar card","Land records (Khatauni)","Bank passbook"]]];
+const schemes=[
+["PM-KISAN Samman Nidhi","Rs 6,000 / year",600000,18,100,"Farmer"],
+["Ayushman Bharat (PM-JAY)","Rs 5 lakh health cover",250000,0,100,"Any"],
+["PM Awas Yojana","Housing assistance",300000,21,70,"Any"],
+["Sukanya Samriddhi Yojana","Girl child savings",9999999,0,10,"Any"],
+["Atal Pension Yojana","Pension from age 60",9999999,18,40,"Any"],
+["PM Ujjwala Yojana","Free LPG connection",200000,18,100,"Any"]];
+let cat="All",current=null,apps=3;
+const cats=["All",...new Set(services.map(s=>s[1]))];
+document.getElementById('chips').innerHTML=cats.map(c=>`<button class="chip${c==='All'?' on':''}" onclick="setCat('${c}',this)">${c}</button>`).join('');
+function go(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));document.getElementById('s-'+id).classList.add('active');
+document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.s===id))}
+function login(){const m=document.getElementById('loginMsg');m.style.display='block';m.textContent='Login successful (demo). Welcome to the Kendra dashboard.';
+document.getElementById('nav').style.display='flex';setTimeout(()=>go('home'),500)}
+function setCat(c,el){cat=c;document.querySelectorAll('.chip').forEach(x=>x.classList.remove('on'));el.classList.add('on');renderServices()}
+function renderServices(){const q=document.getElementById('search').value.toLowerCase();
+document.getElementById('serviceList').innerHTML=services.filter(s=>(cat==='All'||s[1]===cat)&&s[0].toLowerCase().includes(q))
+.map(s=>`<div class="card svc" onclick="apply('${s[0]}')"><div><h3>${s[0]}</h3><p>${s[1]} • ${s[4].length} documents needed</p></div><div class="fee"><b>${s[2]?'Rs '+s[2]:'Free'}</b><span>${s[3]} days</span></div></div>`).join('')||'<div class="card">No service found.</div>'}
+function apply(name){current=services.find(s=>s[0]===name);document.getElementById('applyTitle').textContent='Apply — '+name;
+document.getElementById('docs').innerHTML=current[4].map((d,i)=>`<label class="doc"><input type="checkbox" class="docbox" ${i<2?'checked':''}> ${d}</label>`).join('');
+document.getElementById('applyMsg').style.display='none';go('apply')}
+function submitApp(){const boxes=[...document.querySelectorAll('.docbox')];const missing=current[4].filter((d,i)=>!boxes[i].checked);
+const m=document.getElementById('applyMsg');m.style.display='block';
+if(missing.length){m.style.background='#fef3c7';m.style.borderColor='#fcd34d';m.textContent='Missing documents: '+missing.join(', ')+'. Please ask the citizen to bring these.';return}
+apps++;document.getElementById('kApps').textContent=apps;const ref='JSK-2027-'+(7000+apps);
+m.style.background='#dcfce7';m.style.borderColor='#86efac';
+m.textContent='Application submitted. Reference: '+ref+'. WhatsApp/SMS reminder sent (demo) with expected ready date in '+current[3]+' days.';
+document.getElementById('ref').value=ref}
+function track(){const ref=document.getElementById('ref').value.trim()||'JSK-2027-7002';
+const steps=["Submitted","Under Review","Documents Verified","Approved","Ready for Collection","Delivered"];
+const done=ref.endsWith('7002')?5:2;
+document.getElementById('trackOut').innerHTML=`<div class="bar"><i style="width:${done/6*100}%"></i></div>
+<p class="muted"><b>${ref}</b> — ${steps[done-1]}</p><div class="timeline">`+
+steps.map((s,i)=>`<div class="step${i<done?' done':''}"><span class="dot">${i<done?'✓':i+1}</span>${s}</div>`).join('')+'</div>'}
+function eligibility(){const age=+document.getElementById('age').value,income=+document.getElementById('income').value,occ=document.getElementById('occ').value;
+const ok=schemes.filter(s=>age>=s[3]&&age<=s[4]&&income<=s[2]&&(s[5]==='Any'||s[5]===occ));
+document.getElementById('schemeOut').innerHTML=ok.length?ok.map(s=>`<div class="card"><h3>${s[0]}</h3><p class="muted">${s[1]} • Eligible (demo check)</p></div>`).join('')
+:'<div class="card">No matching scheme for this profile (demo).</div>'}
+function theme(g){document.getElementById('hero').style.background=g}
+renderServices();track();
+</script></body></html>

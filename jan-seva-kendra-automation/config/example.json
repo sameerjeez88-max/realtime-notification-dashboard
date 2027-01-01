@@ -1,0 +1,10 @@
+{
+  "kendraName": "Jan Seva Kendra",
+  "logo": "assets/logo.png",
+  "address": "Main Road, Your Town, Your State",
+  "whatsapp": "+91 98765 00000",
+  "email": "kendra@example.com",
+  "primaryColor": "#f97316",
+  "secondaryColor": "#16a34a",
+  "currency": "INR"
+}

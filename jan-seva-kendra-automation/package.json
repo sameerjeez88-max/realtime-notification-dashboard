@@ -1,0 +1,6 @@
+{
+  "name": "jan-seva-kendra-automation",
+  "version": "1.0.0",
+  "description": "Jan Seva Kendra automation app in English: certificates, PAN card, schemes, document checklists, application status and reminders",
+  "scripts": { "test": "node src/index.test.js" }
+}
